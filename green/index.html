@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Token Lab · 摸鱼流 · 产品汇报</title>
+<style>
+  :root{
+    --paper:#F4EFE4; --paper-2:#FBF8F1; --card:#FFFDF7;
+    --ink:#17251F; --ink-2:#22382E; --ink-soft:#4F5D54; --muted:#7C857A;
+    --line:#E1D9C8; --line-2:#C9BFA9;
+    --red:#E04E2A; --red-deep:#BF3B1B; --red-soft:#FBEAE3;
+    --amber:#EDA23A; --amber-deep:#9A6214; --amber-soft:#FCEFD2;
+    --green:#2B7A5E; --green-soft:#E4F1EA; --blue:#3A66D6;
+    --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",Georgia,serif;
+    --sans:"Noto Sans SC","Inter","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    --brush:"Kaiti SC","STKaiti","KaiTi","FangSong",serif;
+    --mono:"JetBrains Mono",Consolas,ui-monospace,monospace;
+    --shadow:0 16px 34px -26px rgba(23,37,31,.55);
+    --shadow-lift:0 24px 46px -28px rgba(23,37,31,.6);
+    --ease:cubic-bezier(.22,1,.36,1);
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{height:100%;width:100%;margin:0;overflow:hidden}
+  body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(900px 520px at 88% -8%,rgba(237,162,58,.15),transparent 62%),
+      radial-gradient(700px 460px at -8% 18%,rgba(224,78,42,.08),transparent 62%),
+      radial-gradient(820px 620px at 50% 108%,rgba(43,122,94,.08),transparent 62%),
+      var(--paper);}
+  body::after{content:"";position:fixed;inset:0;z-index:9999;pointer-events:none;
+    background-image:radial-gradient(rgba(23,37,31,.55) .5px,transparent .5px);
+    background-size:4px 4px;opacity:.05;mix-blend-mode:multiply}
+  ::selection{background:rgba(237,162,58,.40)}
+
+  /* ---------- 外框 ---------- */
+  .deck{position:relative;z-index:1;display:flex;flex-direction:column;height:100vh;width:100vw}
+  .deck-header{position:relative;z-index:30;height:54px;flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:0 22px;background:rgba(246,241,231,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  .hd-left{display:flex;align-items:center;gap:10px;min-width:0}
+  .seal{display:grid;place-items:center;width:30px;height:30px;flex:none;background:var(--red);color:#FFF8EE;font-family:var(--serif);font-weight:900;font-size:16px;line-height:1;border-radius:6px;
+    box-shadow:0 5px 12px -6px rgba(224,78,42,.55);transform:rotate(-3deg)}
+  .hd-brand{font-family:var(--serif);font-weight:900;font-size:15px;letter-spacing:.03em;white-space:nowrap}
+  .hd-divider{width:1px;height:16px;background:var(--line-2)}
+  .pill{font-family:var(--mono);font-size:10px;letter-spacing:.07em;color:var(--red-deep);border:1px solid #E9BDAF;background:var(--red-soft);border-radius:999px;padding:3px 10px;white-space:nowrap}
+  .hd-title{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hd-right{display:flex;align-items:center;gap:6px;flex:none}
+  .ghost-btn{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:11.5px;color:var(--ink-soft);border:1px solid var(--line-2);background:rgba(255,253,247,.72);
+    border-radius:7px;padding:5px 10px;cursor:pointer;transition:background .2s,color .2s,border-color .2s;white-space:nowrap}
+  .ghost-btn:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .ghost-btn .key{font-family:var(--mono);font-size:9px;border:1px solid currentColor;border-radius:3px;padding:0 3px;opacity:.65;line-height:1.4}
+
+  .stage{position:relative;flex:1;overflow:hidden;--s:1}
+
+  .deck-foot{position:relative;z-index:30;height:50px;flex:none;display:flex;align-items:center;gap:12px;padding:0 22px;
+    background:rgba(246,241,231,.92);border-top:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .progress{position:absolute;left:0;right:0;top:-1px;height:2px;background:rgba(23,37,31,.07)}
+  .progress i{display:block;height:100%;width:14%;background:var(--red);transition:width .45s var(--ease)}
+  .nav-btn{width:30px;height:30px;flex:none;border-radius:8px;border:1px solid var(--line-2);background:var(--paper-2);color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:background .2s,color .2s}
+  .nav-btn:hover:not(:disabled){background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .nav-btn:disabled{opacity:.32;cursor:default}
+  .nav-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .dots{display:flex;align-items:center;gap:6px;margin-left:4px}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--line-2);border:none;padding:0;cursor:pointer;transition:transform .25s var(--ease),background .25s}
+  .dot.active{background:var(--red);transform:scale(1.35)}
+  .counter{font-family:var(--mono);font-size:11px;color:var(--muted);margin-left:8px;letter-spacing:.04em}
+  .counter b{color:var(--ink);font-size:13px}
+  .hint{margin-left:auto;font-size:11px;color:var(--muted);white-space:nowrap}
+  .notes{position:absolute;left:0;right:0;bottom:50px;z-index:40;background:#17251F;color:#F4EFE4;font-size:12.5px;line-height:1.75;padding:10px 24px;display:none;box-shadow:0 -12px 24px -18px rgba(0,0,0,.5)}
+  .notes.show{display:block}
+  .notes strong{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--amber);margin-right:10px}
+
+  /* ---------- 页面 ---------- */
+  .slide{position:absolute;left:50%;top:50%;width:1280px;height:720px;padding:24px 54px 18px;display:flex;flex-direction:column;
+    transform:translate(-50%,-50%) scale(calc(var(--s,1) * .985));opacity:0;pointer-events:none;
+    transition:opacity .38s ease,transform .52s var(--ease);will-change:transform,opacity}
+  .slide.active{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(var(--s,1))}
+
+  .kicker{display:flex;align-items:center;gap:9px;font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--red-deep);text-transform:uppercase}
+  .kicker::before{content:"";width:22px;height:1px;background:var(--red)}
+  h2.t{font-family:var(--serif);font-weight:900;font-size:33px;line-height:1.25;letter-spacing:.01em;margin:8px 0 0}
+  h2.t em{font-style:normal;color:var(--red)}
+  .lede{font-size:14px;color:var(--ink-soft);line-height:1.75;margin:8px 0 0}
+
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:34px;flex:1;min-height:0;margin-top:14px}
+  .cols.a{grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr)}
+  .cols.b{grid-template-columns:minmax(0,1.16fr) minmax(0,.84fr)}
+
+  .shot{margin:0;position:relative;background:#fff;padding:6px;border-radius:11px;border:1px solid var(--line);box-shadow:var(--shadow-lift)}
+  .shot img{display:block;width:100%;height:auto;border-radius:5px}
+  .shot .cap{position:absolute;left:14px;bottom:-11px;background:var(--ink);color:#FFF8EE;font-size:11px;font-weight:500;letter-spacing:.02em;padding:3px 10px;border-radius:4px;white-space:nowrap;box-shadow:var(--shadow)}
+  .shot .cap.red{background:var(--red)}
+  .tag{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;color:var(--ink-soft);border:1px solid var(--line-2);background:var(--paper-2);border-radius:999px;padding:2px 9px}
+  .tag.red{color:var(--red-deep);border-color:#E9BDAF;background:var(--red-soft)}
+  .tag.green{color:var(--green);border-color:#BEDCC9;background:var(--green-soft)}
+  .tape{position:absolute;width:86px;height:22px;background:rgba(237,162,58,.40);border-left:1px dashed rgba(154,98,20,.35);border-right:1px dashed rgba(154,98,20,.35);
+    top:-11px;left:50%;transform:translateX(-50%) rotate(-2deg);box-shadow:0 2px 5px -3px rgba(0,0,0,.25);z-index:2}
+  .anno{font-family:var(--brush);color:var(--red);font-size:15px;line-height:1.5}
+
+  /* ---------- 封面 ---------- */
+  .cover{position:relative;flex:1;display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);gap:30px;padding:8px 0 0}
+  .cover-rule{position:absolute;left:-30px;top:6px;bottom:10px;width:2px;background:linear-gradient(var(--red),rgba(224,78,42,.08))}
+  .cover-top{display:flex;align-items:center;gap:12px}
+  .seal.big{width:44px;height:44px;font-size:23px;border-radius:8px;transform:rotate(-4deg)}
+  .cover-meta{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;color:var(--muted)}
+  .cover h1{font-family:var(--serif);font-weight:900;font-size:128px;line-height:1.02;letter-spacing:.02em;margin:18px 0 0}
+  .cover h1 em{font-style:normal;color:var(--red);position:relative}
+  .cover h1 em::after{content:"";position:absolute;left:2px;right:-6px;bottom:10px;height:12px;background:rgba(237,162,58,.38);z-index:-1;transform:rotate(-1.2deg)}
+  .cover-sub{font-family:var(--serif);font-weight:700;font-size:27px;letter-spacing:.06em;margin:14px 0 0;color:var(--ink-2)}
+  .cover-lede{font-size:14.5px;line-height:1.85;color:var(--ink-soft);max-width:540px;margin:16px 0 0}
+  .cover-lede b{color:var(--ink);font-weight:500}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+  .chips span{font-size:11.5px;color:var(--ink-2);border:1px solid var(--line-2);background:var(--paper-2);border-radius:999px;padding:4px 12px}
+  .cover-right{position:relative;display:flex;align-items:center;justify-content:center}
+  .polaroid{margin:0;background:#FFFFFF;padding:12px 12px 48px;border:1px solid var(--line);box-shadow:var(--shadow-lift);transform:rotate(2.4deg);position:relative;width:100%;max-width:520px}
+  .polaroid img{display:block;width:100%;height:auto}
+  .polaroid figcaption{position:absolute;left:0;right:0;bottom:13px;text-align:center;font-family:var(--brush);font-size:15px;color:var(--ink-soft)}
+  .polaroid .tape{width:110px;height:26px;top:-14px;transform:translateX(-50%) rotate(-4deg)}
+  .cover-foot{position:absolute;left:0;right:0;bottom:-2px;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);border-top:1px dashed var(--line-2);padding-top:9px}
+  .cover-foot .mono{font-family:var(--mono);letter-spacing:.06em}
+
+  /* ---------- 01 钩子 ---------- */
+  .q-big{font-family:var(--serif);font-weight:900;font-size:19.5px;line-height:1.5;letter-spacing:.01em;margin:12px 0 0}
+  .q-big i{font-style:normal;color:var(--red)}
+  .quote-hr{height:1px;background:repeating-linear-gradient(90deg,var(--line-2) 0 6px,transparent 6px 11px);margin:14px 0 12px}
+  .steps{display:flex;flex-direction:column;gap:9px}
+  .step{display:flex;gap:11px;align-items:flex-start;font-size:13px;line-height:1.65;color:var(--ink-soft)}
+  .step .n{flex:none;width:21px;height:21px;margin-top:2px;border-radius:50%;border:1px solid var(--ink);display:grid;place-items:center;font-family:var(--mono);font-size:10.5px;color:var(--ink)}
+  .step b{color:var(--ink);font-weight:500}
+  .stamp-line{margin-top:14px;display:flex;align-items:center;gap:12px}
+  .stamp{margin:0;display:inline-block;font-family:var(--serif);font-weight:900;font-size:14px;color:var(--red-deep);border:2px solid var(--red);border-radius:6px;padding:5px 11px;letter-spacing:.08em;transform:rotate(-1.6deg);box-shadow:inset 0 0 0 2px rgba(224,78,42,.14)}
+  .hook-right{position:relative;display:flex;flex-direction:column;justify-content:center;gap:14px}
+  .hook-main{position:relative;padding-top:6px}
+  .hook-main .shot{padding:7px}
+  .hook-main .cap{left:auto;right:14px;bottom:-13px}
+  .hook-main .anno{position:absolute;right:8px;top:-30px;display:flex;align-items:center;gap:8px}
+  .hook-small{position:absolute;left:-34px;bottom:-26px;width:252px;z-index:3;transform:rotate(-2.2deg)}
+  .hook-small .shot{padding:5px}
+  .keycap{position:absolute;right:8%;top:44%;z-index:4;display:flex;flex-direction:column;align-items:center;gap:4px}
+  .keycap kbd{font-family:var(--mono);font-size:15px;font-weight:700;color:#FFF8EE;background:var(--ink);border-radius:7px;padding:6px 12px;box-shadow:0 5px 0 #0C1512, 0 10px 18px -10px rgba(0,0,0,.5);letter-spacing:.04em}
+  .keycap kbd small{font-size:9px;opacity:.7}
+  .hook-foot{display:flex;align-items:center;gap:8px;margin-top:20px;font-size:11.5px;color:var(--muted)}
+  .slide-hook h2.t{font-size:40px;line-height:1.22}
+  .slide-hook .q-big{font-size:21px;line-height:1.5;margin-top:13px}
+  .slide-hook .step{font-size:15px;line-height:1.62;gap:12px}
+  .slide-hook .step .n{width:23px;height:23px;font-size:11px;margin-top:3px}
+  .slide-hook .stamp-line{margin-top:17px;gap:14px}
+  .slide-hook .stamp{font-size:15px;padding:6px 13px}
+  .slide-hook .stamp-line .anno{font-size:17px;line-height:1.5}
+  .slide-hook .hook-right{padding-left:18px;margin-right:-26px}
+
+  /* ---------- 02 三层 ---------- */
+  .tiers{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+  .tiers th{font-family:var(--mono);font-size:10px;letter-spacing:.1em;font-weight:500;color:var(--muted);text-align:left;padding:7px 12px;background:#F6F1E7;border-bottom:1px solid var(--line)}
+  .tiers td{padding:13px 13px;border-bottom:1px dashed var(--line);vertical-align:middle;font-size:12.5px;line-height:1.6;color:var(--ink-soft)}
+  .tiers tr:last-child td{border-bottom:none}
+  .tiers .layer{width:86px;white-space:nowrap}
+  .tiers .layer b{font-family:var(--serif);font-weight:900;font-size:25px;line-height:1;color:var(--ink);margin-right:3px}
+  .tiers .layer i{font-style:normal;font-size:11.5px;color:var(--ink-soft);writing-mode:vertical-rl;letter-spacing:.12em;vertical-align:middle;margin-left:2px}
+  .tiers .what{width:192px;color:var(--ink);font-weight:500}
+  .tiers .what small{display:block;font-weight:400;color:var(--muted);font-size:11px;line-height:1.55;margin-top:2px}
+  .table-note{margin-top:10px;font-size:12px;color:var(--muted);display:flex;gap:8px;align-items:flex-start}
+  .table-note b{font-weight:500;color:var(--ink-soft)}
+  .win-col{display:grid;grid-template-columns:minmax(0,322px) minmax(0,1fr);gap:22px;align-items:start;height:100%}
+  .win-col .shot{padding:5px}
+  .callouts{display:flex;flex-direction:column;gap:14px;padding-top:6px}
+  .co{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;line-height:1.6;color:var(--ink-soft)}
+  .co .num{flex:none;width:19px;height:19px;border-radius:50%;background:var(--red);color:#FFF8EE;font-family:var(--mono);font-size:10.5px;display:grid;place-items:center;margin-top:2px}
+  .co b{display:block;color:var(--ink);font-weight:500;font-size:13px;margin-bottom:1px}
+  .callouts .anno{margin-top:6px;font-size:14.5px}
+  .slide-what .win-col{grid-template-columns:minmax(0,318px) minmax(0,1fr);gap:20px}
+  .slide-what .callouts{gap:16px}
+  .slide-what .co{font-size:14px;line-height:1.62;gap:11px}
+  .slide-what .co .num{width:21px;height:21px;font-size:11px;margin-top:2px}
+  .slide-what .co b{font-size:15px;margin-bottom:2px}
+  .slide-what .callouts .anno{font-size:16.5px;line-height:1.5}
+
+  /* ---------- 03 数据 ---------- */
+  .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 12px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:10px 13px 11px;box-shadow:var(--shadow)}
+  .stat b{display:block;font-family:var(--serif);font-weight:900;font-size:23px;line-height:1.25;color:var(--ink);white-space:nowrap}
+  .stat b small{font-size:13px;font-weight:700;margin-left:2px;color:var(--ink-soft)}
+  .stat span{display:block;font-size:11px;color:var(--muted);line-height:1.5;margin-top:2px}
+  .stat.amber{border-top:2px solid var(--amber)}
+  .stat.red{border-top:2px solid var(--red)}
+  .stat.green{border-top:2px solid var(--green)}
+  .ledger{background:var(--paper-2);border:1px dashed var(--line-2);border-radius:11px;padding:11px 14px;display:flex;flex-direction:column;gap:7px}
+  .lg{display:flex;gap:9px;font-size:12.5px;line-height:1.6;color:var(--ink-soft)}
+  .lg .k{flex:none;font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--amber-deep);background:var(--amber-soft);border-radius:4px;padding:1px 6px;height:19px;line-height:17px;margin-top:2px}
+  .lg b{color:var(--ink);font-weight:500}
+  .rag-fig{display:flex;flex-direction:column;gap:10px;min-height:0}
+  .rag-frame{position:relative}
+  .rag-frame .cite{position:absolute;left:7%;right:6%;bottom:13px;height:31px;border:2px solid var(--red);border-radius:7px;pointer-events:none}
+  .rag-frame .cite span{position:absolute;right:4px;bottom:-12px;top:auto;background:var(--red);color:#FFF8EE;font-size:10px;padding:1px 8px;border-radius:0 4px 4px 4px;letter-spacing:.03em}
+  .rag-frame .shot{padding:5px}
+  .rag-note{display:flex;gap:10px;align-items:flex-start;font-size:12px;color:var(--ink-soft);line-height:1.6}
+  .rag-note .anno{flex:none;font-size:14px;white-space:nowrap}
+
+  /* ---------- 04 技术栈 ---------- */
+  .stack-wrap{flex:1;min-height:0;display:grid;grid-template-columns:382px minmax(0,1fr);gap:18px;margin-top:10px}
+  .stack-pane{display:flex;flex-direction:column;min-height:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px;box-shadow:var(--shadow)}
+  .stack-head{display:flex;align-items:baseline;gap:8px;padding:2px 4px 9px}
+  .stack-head b{font-family:var(--serif);font-weight:900;font-size:19px;letter-spacing:.04em;color:var(--ink)}
+  .stack-head span{font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;color:var(--muted)}
+  .stack-rows{display:flex;flex-direction:column;gap:7px;flex:1;min-height:0}
+  .srow{flex:1;min-height:0;display:grid;grid-template-columns:31px minmax(0,1fr) auto;gap:10px;align-items:center;background:#FFFEFB;border:1px solid var(--line);border-radius:10px;padding:6px 10px 6px 8px;box-shadow:0 6px 14px -12px rgba(23,37,31,.35)}
+  .srow .sic{width:31px;height:31px;border-radius:8px;display:grid;place-items:center;border:1px solid transparent}
+  .srow .sic svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .sic.c-red{background:#FBEAE3;color:#BF3B1B;border-color:#E9BDAF}
+  .sic.c-amber{background:#FCEFD2;color:#8A5E12;border-color:#EAD7A8}
+  .sic.c-green{background:#E4F1EA;color:#2B7A5E;border-color:#BEDCC9}
+  .sic.c-blue{background:#E8EEFB;color:#3559B8;border-color:#C4D2F2}
+  .sic.c-grey{background:#F3EDDF;color:#4F5D54;border-color:#DDD5C4}
+  .srow .stx{min-width:0}
+  .srow .stx b{display:block;font-size:12.5px;font-weight:700;color:var(--ink);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .srow .stx b code{font-family:var(--mono);font-size:10.5px;font-weight:600;color:var(--ink-2);background:#F3EDDF;border-radius:3px;padding:0 3px}
+  .srow .stx small{display:block;font-size:10px;line-height:1.45;color:var(--muted);margin-top:1px}
+  .srow .stag{font-family:var(--mono);font-size:9px;letter-spacing:.06em;color:var(--muted);border:1px solid var(--line-2);background:var(--paper-2);border-radius:4px;padding:1px 5px;white-space:nowrap}
+  .stack-foot{margin-top:9px;padding:2px 4px 0;font-family:var(--brush);font-size:16.5px;line-height:1.45;color:var(--red)}
+  .flow-pane{display:flex;flex-direction:column;min-height:0;background:#FBF8F1;border:1px solid var(--line);border-radius:16px;padding:9px 11px 8px;box-shadow:var(--shadow-lift)}
+  .flowmap{display:block;width:100%;height:auto;flex:0 1 auto;margin:auto 0}
+  .flowmap .fdash{stroke-dasharray:5 4;animation:fdash 1.15s linear infinite}
+  .flowmap .fdash.slow{animation-duration:1.45s}
+  .flowmap .fdash.fast{animation-duration:.95s}
+  .flowmap .fdash.d1{animation-delay:-.35s}
+  .flowmap .fdash.d2{animation-delay:-.7s}
+  .flowmap .fnode{animation:fnode 2.6s ease-in-out infinite}
+  .flowmap .fnode.g1{animation-delay:.35s}
+  .flowmap .fnode.g2{animation-delay:.75s}
+  .flowmap .fgrp{animation:fgrp 4.2s ease-in-out infinite}
+  .flowmap .fgrp.g2{animation-delay:-1.4s}
+  .flowmap .fgrp.g3{animation-delay:-2.4s}
+  .flowmap .nic{fill:none;stroke:#E3A23F;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+  .flowmap .sweep{animation:fsweep 3.4s linear infinite}
+  @keyframes fdash{to{stroke-dashoffset:-18}}
+  @keyframes fnode{0%,100%{stroke:#E04E2A}50%{stroke:#F4B79E}}
+  @keyframes fgrp{0%,100%{stroke-opacity:.55}50%{stroke-opacity:1}}
+  @keyframes fsweep{from{transform:translateX(-190px)}to{transform:translateX(730px)}}
+  @media (prefers-reduced-motion: reduce){
+    .flowmap .fdash,.flowmap .fnode,.flowmap .fgrp,.flowmap .sweep{animation:none}
+  }
+  .flow-cap{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:var(--muted);padding:5px 4px 0}
+  .flow-cap b{color:var(--ink);font-weight:500}
+  .flow-cap .mono{font-family:var(--mono);font-size:10px;letter-spacing:.04em;white-space:nowrap}
+
+  /* ---------- 06 场景：左三条 + 右截图墙 ---------- */
+  .scene-grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:24px;margin-top:12px}
+  .scenes{display:flex;flex-direction:column;gap:12px;min-height:0}
+  .scene{flex:1;min-height:0;position:relative;overflow:hidden;display:grid;grid-template-columns:70px 252px minmax(0,1fr);gap:16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 20px 12px 10px;box-shadow:var(--shadow)}
+  .scene::after{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--amber)}
+  .scene .no{font-family:var(--serif);font-weight:900;font-size:44px;line-height:1;color:var(--amber);padding-top:2px;text-align:center}
+  .scene .when{font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;color:var(--muted);white-space:nowrap}
+  .scene .say{font-family:var(--serif);font-weight:700;font-size:23px;letter-spacing:.02em;margin:5px 0 0;color:var(--ink);line-height:1.3;white-space:nowrap}
+  .scene .say::before{content:"「";color:var(--red)}
+  .scene .say::after{content:"」";color:var(--red)}
+  .scene .res{font-size:13.5px;line-height:1.72;color:var(--ink-soft);margin:0}
+  .scene .res b{color:var(--ink);font-weight:500}
+  .scene .means{margin-top:8px;display:flex;flex-wrap:wrap;gap:5px}
+  .scene .means span{font-size:10.5px;color:var(--ink-2);background:#F4EEE1;border:1px solid var(--line);border-radius:4px;padding:1px 7px}
+  .scene .means span.r{color:var(--red-deep);background:var(--red-soft);border-color:#E9BDAF}
+
+  .shots{display:flex;flex-direction:column;gap:9px;min-width:0;min-height:0}
+  .shot{margin:0;flex:none;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 16px 28px -22px rgba(23,37,31,.65)}
+  .shot img{display:block;width:100%;height:auto}
+  .shot.cmd img{-webkit-mask-image:linear-gradient(to right,#000 87%,rgba(0,0,0,.35) 96%,transparent 100%);mask-image:linear-gradient(to right,#000 87%,rgba(0,0,0,.35) 96%,transparent 100%)}
+  .shot figcaption{display:flex;gap:7px;align-items:baseline;font-size:10.5px;color:var(--muted);padding:6px 10px 7px;border-top:1px solid #EFE7D8;background:#FBF8F1;line-height:1.45}
+  .shot figcaption b{font-family:var(--serif);font-weight:900;font-size:11.5px;color:var(--ink);letter-spacing:.04em;flex:none}
+
+  /* ---------- 07 群像：一条动线 ---------- */
+  .flock-grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 396px;gap:22px;margin-top:8px}
+  .route{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:0;padding:4px 0}
+  .route::before{content:"";position:absolute;left:33px;top:34px;bottom:34px;width:2px;
+    background:repeating-linear-gradient(to bottom,#C9BFA9 0 6px,transparent 6px 12px)}
+  .rt-cap{position:relative;z-index:1;display:flex;align-items:center;gap:10px;padding-left:2px;font-size:11.5px;color:var(--muted);white-space:nowrap}
+  .rt-cap b{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--red-deep);background:var(--red-soft);border:1px solid #E9BDAF;border-radius:999px;padding:2px 9px;font-weight:500}
+  .stop{position:relative;z-index:1;display:grid;grid-template-columns:46px 66px 118px minmax(0,1fr) 58px;gap:10px;align-items:center;
+    padding:7px 12px 7px 8px;border:1px solid transparent;border-radius:12px}
+  .stop.me{background:var(--amber-soft);border-color:#EAD7A8;box-shadow:0 12px 24px -20px rgba(154,98,20,.6)}
+  .stop .ico{width:46px;height:46px;border-radius:12px;overflow:hidden;background:#1D9BF0;border:2px solid #FFFFFF;box-shadow:0 7px 14px -8px rgba(23,37,31,.55)}
+  .stop .ico img{display:block;width:100%;height:100%;object-fit:cover}
+  .stop .verb{font-family:var(--serif);font-weight:900;font-size:18.5px;letter-spacing:.02em;color:var(--ink);line-height:1.12;white-space:nowrap}
+  .stop .verb i{display:block;font-style:normal;font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--muted);font-weight:400;margin-bottom:2px}
+  .stop .who{font-size:13.5px;font-weight:500;color:var(--ink);white-space:nowrap}
+  .stop .who small{font-weight:400;color:var(--red-deep);font-size:10px;margin-left:5px;border:1px solid #E9BDAF;background:#fff;border-radius:3px;padding:0 4px;vertical-align:1.5px}
+  .stop .desc{font-size:11.5px;color:var(--ink-soft);line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .stop .owner{font-size:13px;font-weight:500;color:var(--ink);letter-spacing:.04em;text-align:right;white-space:nowrap}
+  .stop.me .owner{color:var(--amber-deep)}
+
+  .flock-right{display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-height:0}
+  .strip-wrap{display:flex;gap:14px;align-items:stretch;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow);position:relative}
+  .strip{flex:none;align-self:center;border-radius:9px;overflow:hidden;border:1px solid #D9C9B0;box-shadow:var(--shadow)}
+  .strip img{display:block;height:478px;width:auto}
+  .strip-text{min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:8px;padding:4px 0 2px}
+  .strip-text .anno{font-size:16px;line-height:1.45}
+  .strip-text p{margin:0;font-size:11.5px;line-height:1.62;color:var(--ink-soft)}
+  .strip-text p b{color:var(--ink);font-weight:500}
+  .expand{background:var(--paper-2);border:1px dashed var(--line-2);border-radius:9px;padding:8px 10px;display:flex;flex-direction:column;gap:4px}
+  .expand .lb{font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--muted)}
+  .expand b{font-size:12px;font-weight:600;color:var(--ink-2);display:flex;gap:6px;align-items:center;white-space:nowrap}
+  .expand b::before{content:"+";font-family:var(--mono);color:var(--red);font-weight:700}
+  .expand small{font-size:10.5px;color:var(--muted);line-height:1.5}
+  .cta{display:flex;align-items:center;gap:12px;background:var(--ink);color:#FFF8EE;border-radius:12px;padding:11px 16px;flex:none}
+  .cta b{font-family:var(--serif);font-weight:900;font-size:20px;letter-spacing:.03em;white-space:nowrap}
+  .cta .go{margin-left:auto;font-family:var(--serif);font-size:25px;line-height:1;color:var(--amber);white-space:nowrap}
+
+  /* ---------- 01 团队 ---------- */
+  .team-grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 604px;gap:34px;margin-top:4px}
+  .team-left{display:flex;flex-direction:column;min-height:0;padding-top:2px}
+  .team-title{font-family:var(--serif);font-weight:900;font-size:66px;line-height:1.06;letter-spacing:.01em;margin:6px 0 0}
+  .team-title em{font-style:normal;color:var(--red)}
+  .team-rule{width:56px;height:5px;background:var(--red);border-radius:2px;margin:20px 0 18px}
+  .team-lead{font-size:19px;line-height:1.8;color:var(--ink-soft);margin:0}
+  .team-lead b{color:var(--ink);font-weight:600}
+  .team-slogan{margin-top:12px;font-family:var(--serif);font-weight:900;font-size:22px;letter-spacing:.02em;color:var(--red);display:flex;align-items:center;gap:6px;line-height:1.4}
+  .team-slogan .fire{font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;font-size:21px;letter-spacing:0}
+  .team-list{margin-top:22px;display:flex;flex-direction:column}
+  .titem{display:grid;grid-template-columns:50px minmax(0,1fr);gap:6px;padding:16px 0 15px;border-top:1px solid var(--line)}
+  .titem:last-child{border-bottom:1px solid var(--line)}
+  .titem .no{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--red);font-weight:600;padding-top:6px}
+  .titem h4{font-size:19px;font-weight:700;margin:0;color:var(--ink);letter-spacing:.02em;line-height:1.3}
+  .titem p{margin:5px 0 0;font-size:13px;line-height:1.66;color:var(--muted)}
+  .team-right{display:flex;flex-direction:column;justify-content:center;min-height:0}
+  .team-fig{margin:0;position:relative;background:#fff;padding:10px;border-radius:16px;border:1px solid var(--line);box-shadow:var(--shadow-lift);transform:rotate(.9deg)}
+  .team-fig img{display:block;width:100%;height:auto;border-radius:9px}
+  .team-fig .fig-no{position:absolute;left:24px;top:24px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:#fff;background:rgba(23,37,31,.66);padding:4px 10px;border-radius:999px;backdrop-filter:blur(6px)}
+  .team-cap{margin-top:13px;display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--muted);padding:0 4px}
+  .team-cap .mono{font-family:var(--mono);letter-spacing:.08em}
+
+  /* ---------- 08 最后 ---------- */
+  .end-grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:44px;align-items:center}
+  .end-h{font-family:var(--serif);font-weight:900;font-size:48px;line-height:1.28;letter-spacing:.01em;margin:16px 0 0;color:var(--ink)}
+  .end-h span{display:block;margin-top:10px;color:var(--ink-2);font-size:37px;line-height:1.4}
+  .end-rule{width:44px;height:3px;background:var(--accent);border-radius:2px;margin:26px 0 20px}
+  .end-meta{font-family:var(--mono);font-size:11.5px;line-height:2.1;color:var(--muted);letter-spacing:.02em}
+  .end-meta b{color:var(--ink);font-weight:500}
+  .end-thx{margin:22px 0 0;font-size:13px;color:var(--ink-soft)}
+  .end-right{display:flex;flex-direction:column;justify-content:center;min-width:0}
+  .end-fig{margin:0;position:relative;background:#fff;padding:10px;border-radius:16px;border:1px solid var(--line);box-shadow:var(--shadow-lift);transform:rotate(-.8deg)}
+  .end-fig img{display:block;width:100%;height:auto;border-radius:9px}
+  .end-cap{margin-top:15px;font-size:11.5px;line-height:1.75;color:var(--muted);padding:0 4px}
+  .end-cap b{display:block;color:var(--ink);font-weight:500;letter-spacing:.04em;font-size:12px}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></symbol>
+  <symbol id="ic-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.8 3.2 2.8 12.8 0 16M12 4c-2.8 3.2-2.8 12.8 0 16"/></symbol>
+  <symbol id="ic-route" viewBox="0 0 24 24"><path d="M4 7h4l7 10h5M4 17h4l1.8-2.6M20 7h-4M20 17h-4"/></symbol>
+  <symbol id="ic-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="5.5"/><path d="M15.3 15.3L20 20"/></symbol>
+  <symbol id="ic-book" viewBox="0 0 24 24"><path d="M5 5.5c2.5-1 4.8-1 7 .5 2.2-1.5 4.5-1.5 7-.5v11c-2.5-1-4.8-1-7 .5-2.2-1.5-4.5-1.5-7-.5zM12 6v11"/></symbol>
+  <symbol id="ic-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3.2 2"/></symbol>
+  <symbol id="ic-bowl" viewBox="0 0 24 24"><path d="M4 12h16a8 8 0 0 1-16 0zM9 8.5V6M12 8.5V5M15 8.5V6"/></symbol>
+  <symbol id="ic-chat" viewBox="0 0 24 24"><path d="M4 6.5h16v9H10.5L6 19v-3.5H4z"/></symbol>
+  <symbol id="ic-screen" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="1.8"/><path d="M9 20h6M12 16.5V20"/></symbol>
+</svg>
+
+<div class="deck">
+  <header class="deck-header">
+    <div class="hd-left">
+      <span class="seal">摸</span>
+      <span class="hd-brand">Token Lab · 摸鱼流</span>
+      <span class="hd-divider"></span>
+      <span class="pill" id="chapterPill">00 · 封面</span>
+      <span class="hd-title" id="hdTitle">一条藏在桌面里的摸鱼搭子</span>
+    </div>
+    <div class="hd-right">
+      <button class="ghost-btn" id="notesBtn" type="button">提词 <span class="key">N</span></button>
+      <button class="ghost-btn" id="fsBtn" type="button">全屏 <span class="key">F</span></button>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+
+    <!-- ============ 00 封面 ============ -->
+    <section class="slide slide-cover active"
+      data-chapter="00 · 封面"
+      data-title="一条藏在桌面里的摸鱼搭子"
+      data-notes="开场先不说话，直接投桌面、按 Alt+Q，等笑声落下再开口：这是我们做的，摸鱼流。整场只记一句话——一个入口、七条意图、五种手段、每条都有兜底。">
+      <div class="cover">
+        <div class="cover-rule"></div>
+        <div class="cover-left">
+          <div class="cover-top">
+            <span class="seal big">摸</span>
+            <span class="cover-meta">TOKEN LAB · MŌ YÚ LIÚ · DIFY CHATFLOW · 2026.12</span>
+          </div>
+          <h1>摸鱼<em>流</em></h1>
+          <p class="cover-sub">一条藏在桌面里的摸鱼搭子</p>
+          <p class="cover-lede">工位上是一台<b>假 Windows 桌面</b>；聊天框后面挂着一条 <b>30 个节点的 Dify 工作流</b>——七条意图、五种手段，<b>每条外部链路都有兜底</b>。而桌面上每个图标，都是组里另一个人的作品。</p>
+          <div class="chips">
+            <span>Dify Chatflow</span><span>30 节点 · 7 意图</span><span>Alt+Q 老板键</span><span>七人同窗 · 群像</span>
+          </div>
+        </div>
+        <div class="cover-right">
+          <figure class="polaroid">
+            <span class="tape"></span>
+            <img src="assets/cover_desktop.jpg" alt="摸鱼桌面：仿 Windows 桌面与摸鱼聊天窗口">
+            <figcaption>工位上的样子 · 老板走过，按 Alt+Q</figcaption>
+          </figure>
+        </div>
+        <div class="cover-foot">
+          <span class="mono">实际地址 192.168.12.131:3000 · 现场可点</span>
+          <span>← → 翻页 · F 全屏 · N 提词</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 01 团队 ============ -->
+    <section class="slide slide-team"
+      data-chapter="01 · 团队"
+      data-title="Token Lab：七个烧 Token 的人，一张摸鱼桌面"
+      data-notes="15 秒带过团队：我们是 Token Lab，七个人、七条工作流。口号：Token 永远在燃烧。一句收：不是七份作业，是同一张桌面上的七个图标。">
+      <div class="kicker">01 · 团队</div>
+      <div class="team-grid">
+        <div class="team-left">
+          <h2 class="team-title">Token <em>Lab</em></h2>
+          <div class="team-rule"></div>
+          <p class="team-lead">七个正经人，一个不太正经的 idea：<br>把「聊天」做成一张能藏在工位上的<b>「桌面」</b>。</p>
+          <div class="team-slogan">Token 永远在燃烧 <span class="fire">🔥🔥🔥</span></div>
+          <div class="team-list">
+            <div class="titem"><span class="no">01</span><div><h4>七个搭子</h4><p>一人一条 Dify 工作流：有人管看什么，有人管吃什么，有人管算考勤，各自解决一个真问题。</p></div></div>
+            <div class="titem"><span class="no">02</span><div><h4>一张桌面</h4><p>作品不各放各的，双击图标就打开——像真的装进了自己的电脑。</p></div></div>
+            <div class="titem"><span class="no">03</span><div><h4>一个立场</h4><p>先让人敢用、想用，再谈模型多强；Token 烧在体验上，不是烧在参数上。</p></div></div>
+          </div>
+        </div>
+        <div class="team-right">
+          <figure class="team-fig">
+            <span class="fig-no">TOKEN LAB · 2026.12</span>
+            <img src="assets/team.jpg" alt="Token Lab 七人合影插画">
+          </figure>
+          <div class="team-cap"><span>Token Lab · 七个人和一只睡在桌上的猫</span><span class="mono">2026.12</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 02 开场钩子 ============ -->
+    <section class="slide slide-hook"
+      data-chapter="02 · 开场钩子"
+      data-title="你现在，敢在工位打开聊天框吗？"
+      data-notes="先抛问题，停一秒。按 Alt+Q：屏幕变成《2026年Q4渠道费用核算表.xlsx》，能滚动、能排序、有公式栏；再按一次切回来。产品解决的不是「没有内容可摸」，是「不敢光明正大地摸」。">
+      <div class="kicker">02 · 开场钩子</div>
+      <h2 class="t"><em>你现在，敢在工位打开聊天框吗？</em></h2>
+      <div class="cols a" style="margin-top:10px">
+        <div style="display:flex;flex-direction:column">
+          <p class="q-big">按一下 <i>Alt+Q</i>，屏幕变成<br>《2026年Q4渠道费用核算表》；再按一下，变回来。</p>
+          <div class="quote-hr"></div>
+          <div class="steps">
+            <div class="step"><span class="n">1</span><p><b>老板路过看到的</b>：一份 40 行的渠道费用表——有公式栏、能滚动、能排序、有底部合计。</p></div>
+            <div class="step"><span class="n">2</span><p><b>你看到的</b>：一张真的 Windows 桌面，一个能聊天的小窗口——能拖、能调透明度、能伪装成终端。</p></div>
+            <div class="step"><span class="n">3</span><p><b>我们做的</b>：把这两件事，做成同一个页面。Alt+Q 只是盖上一层全屏假表格，对话状态不丢、不闪屏、瞬间响应。</p></div>
+          </div>
+          <div class="stamp-line">
+            <span class="stamp">先看它像什么</span>
+            <span class="anno">老板键跨不过去，<br>后面的工作流再强也没人敢用。</span>
+          </div>
+        </div>
+        <div class="hook-right">
+          <div class="hook-main">
+            <figure class="shot">
+              <span class="tape"></span>
+              <img src="assets/boss_excel.jpg" alt="按 Alt+Q 后出现的假 Excel 费用核算表">
+              <span class="cap red">老板路过时 · 屏幕上就是这个</span>
+            </figure>
+            <div class="keycap"><kbd>Alt+Q<small> 老板键</small></kbd></div>
+            <div class="hook-small">
+              <figure class="shot">
+                <img src="assets/cover_desktop.jpg" alt="按回来后的摸鱼桌面">
+                <span class="cap">按回来 · 这才是我们的产品</span>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 03 它是什么 ============ -->
+    <section class="slide slide-what"
+      data-chapter="03 · 它是什么"
+      data-title="三层：桌面是皮，聊天窗是骨，Dify 工作流是魂"
+      data-notes="三层 30 秒讲完：皮是能真点的桌面；骨是能伪装的聊天窗；魂是 30 个节点的 Dify 工作流。收一句：桌面的每个窗口都是真的，但只有一个窗口后面连着 AI。">
+      <div class="kicker">03 · 它是什么</div>
+      <h2 class="t">三层：桌面是<b style="font-weight:900">皮</b>，聊天窗是<b style="font-weight:900">骨</b>，工作流是<b style="font-weight:900;color:var(--red)">魂</b></h2>
+      <div class="cols a" style="margin-top:10px">
+        <div>
+          <table class="tiers">
+            <thead><tr><th>层</th><th>是什么</th><th>一句话记住</th></tr></thead>
+            <tbody>
+              <tr>
+                <td class="layer"><b>皮</b><i>桌面</i></td>
+                <td class="what">摸鱼桌面<small>开始菜单 · 任务栏 · 通知中心 · 右键菜单 · 老板键</small></td>
+                <td>全部真能点；按 Alt+Q 一秒切走</td>
+              </tr>
+              <tr>
+                <td class="layer"><b>骨</b><i>聊天窗</i></td>
+                <td class="what">摸鱼聊天窗<small>一个输入框 · 伪装下拉 · 透明度 · 置顶 · 新对话</small></td>
+                <td>能装成终端 / 记事本 / 安全中心；SSE 流式、自带 Markdown</td>
+              </tr>
+              <tr>
+                <td class="layer"><b>魂</b><i>工作流</i></td>
+                <td class="what">Dify「摸鱼流」<small>意图分析 → 代码容错 → 7 路分流（30 节点 / 29 条边）</small></td>
+                <td>7 条意图 · 5 种手段 · 每条外部链路都有兜底</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="table-note">
+            <span class="anno" style="font-size:15px;flex:none">一句话</span>
+            <span>桌面的每个窗口都是真的，但<b>只有一个窗口后面连着 AI</b>。</span>
+          </div>
+          <div class="stamp-line" style="margin-top:12px">
+            <span class="tag red">皮</span><span class="tag">骨</span><span class="tag green">魂</span>
+            <span class="anno" style="margin-left:6px">由外向内剥：先让人想用，再让人信它能用。</span>
+          </div>
+        </div>
+        <div class="win-col">
+          <figure class="shot">
+            <span class="tape" style="width:70px"></span>
+            <img src="assets/win_chat.jpg" alt="摸鱼聊天窗口：伪装、透明、置顶、新对话、快捷指令">
+            <span class="cap">实际界面 · 460 × 620</span>
+          </figure>
+          <div class="callouts">
+            <div class="co"><span class="num">1</span><div><b>伪装：一个下拉，换个身份</b>可换成终端、记事本、安全中心；连标题栏都有对应外衣。</div></div>
+            <div class="co"><span class="num">2</span><div><b>透明 62% + 置顶</b>透出桌面不刺眼；置顶后挂在任何窗口上面。</div></div>
+            <div class="co"><span class="num">3</span><div><b>快捷指令，等于把意图写在台面上</b>「来点摸鱼热榜 / B站搜一下猫猫视频 / ChatGPT 多少钱 / 夏侯惇怎么出装」。</div></div>
+            <div class="anno">能拖、能最小化进任务栏、<br>Esc 一秒收。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 04 产品数据 ============ -->
+    <section class="slide"
+      data-chapter="04 · 产品数据"
+      data-title="账本：知识库里有什么，答出来是什么样"
+      data-notes="知识库：2 本小说 + 王者荣耀英雄攻略。实测「夏侯惇怎么出装」：6 件装备、铭文、加点，末尾自动带出处标题。没命中只回一句「攻略库里暂时没找到」，不凭记忆编。">
+      <div class="kicker">04 · 产品数据</div>
+      <h2 class="t">账本先摊开：<em>知识库里有什么，答出来就是什么样</em></h2>
+      <div class="cols" style="grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);margin-top:10px">
+        <div>
+          <div class="stats">
+            <div class="stat amber"><b>2<small> 本</small></b><span>小说 · 知识库藏</span></div>
+            <div class="stat red"><b>王者荣耀</b><span>英雄攻略 · S45 赛季</span></div>
+            <div class="stat green"><b>top_k 4</b><span>多路检索 · bce-reranker</span></div>
+          </div>
+          <div class="ledger">
+            <div class="lg"><span class="k">实测</span><p>问「<b>夏侯惇怎么出装</b>」→ 六件出装 + 铭文 + 技能加点，一次答完。</p></div>
+            <div class="lg"><span class="k">出处</span><p>回答末尾自动带：<b>📖 来自攻略库：王者荣耀热门英雄攻略 S45「月照长安」赛季末</b>。</p></div>
+            <div class="lg"><span class="k">不命中</span><p>库里没有就只回一句「<b>攻略库里暂时没找到这块内容</b>」，不凭记忆硬答。</p></div>
+            <div class="lg"><span class="k">其它数</span><p>30 节点 · 7 条意图 · 5 种手段 · 4 处兜底；外部源：<b>momoyu.cc</b>（4 板块 × 前 6 条）、<b>priceai.cc</b>、B站直达。</p></div>
+          </div>
+          <div class="stamp-line" style="margin-top:12px">
+            <span class="stamp">出处可查</span>
+            <span class="anno">最后一行「来自攻略库」的标题，是从检索上下文里抄的，<br>不是模型编的——这两句话差别很大。</span>
+          </div>
+        </div>
+        <div class="rag-fig">
+          <div class="rag-frame">
+            <figure class="shot">
+              <span class="tape"></span>
+              <img src="assets/rag_answer.jpg" alt="夏侯惇出装回答，末尾标注来自攻略库：王者荣耀热门英雄攻略 S45">
+            </figure>
+            <div class="cite"></div>
+          </div>
+          <div class="rag-note">
+            <span class="tag red" style="flex:none;margin-top:2px">蓝框 = 出处</span>
+            <span>提问来自快捷指令「王者荣耀夏侯惇怎么出装」。整段回答只依据 top_k=4 的检索分段；没有命中就转下一张兜底话术。</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 05 技术栈 ============ -->
+    <section class="slide"
+      data-chapter="05 · 技术栈"
+      data-title="选型在左，跑起来在右：一条主场链，七条支路"
+      data-notes="不念参数，只讲一句：模型负责理解，代码负责稳定。左边七行是选型清单；右边是工作流原貌，蓝色点线在跑：一个入口 → 意图 LLM 只吐 JSON → 代码校验 → if-else 七路 → 抓取 / 检索 / 纯代码+兜底三组能力 → SSE 流回前端。">
+      <div class="kicker">05 · 技术栈</div>
+      <h2 class="t">选型在左，跑起来在右：<em>一条主场链，七条支路</em></h2>
+      <div class="stack-wrap">
+        <aside class="stack-pane">
+          <div class="stack-head"><b>技术栈</b><span>STACK</span></div>
+          <div class="stack-rows">
+            <div class="srow">
+              <span class="sic c-red"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.3"/><circle cx="18" cy="6" r="2.3"/><circle cx="12" cy="18" r="2.3"/><path d="M6 8.3v2.4h12V8.3M12 10.7v5"/></svg></span>
+              <div class="stx"><b>Dify Chatflow</b><small>30 节点 · 29 条边 · 4 个 LLM 节点 · 1 次知识检索</small></div>
+              <span class="stag">编排</span>
+            </div>
+            <div class="srow">
+              <span class="sic c-amber"><svg viewBox="0 0 24 24"><path d="M4 7h4l7 10h5M4 17h4l1.8-2.6M20 7h-4M20 17h-4"/></svg></span>
+              <div class="stx"><b>意图分析 LLM · gpt-6-luna</b><small>Python 容错：剥围栏 / 别名归一；白名单外降级 CHAT</small></div>
+              <span class="stag">路由</span>
+            </div>
+            <div class="srow">
+              <span class="sic c-green"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></span>
+              <div class="stx"><b>通义 deepseek-v4.1-flash × 3</b><small>价格整理 · 攻略润色 · 摸鱼搭子（6 轮会话记忆）</small></div>
+              <span class="stag">生成</span>
+            </div>
+            <div class="srow">
+              <span class="sic c-blue"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="5.5"/><path d="M15.3 15.3L20 20"/></svg></span>
+              <div class="stx"><b>知识检索 + bce-reranker</b><small>多路检索 top_k=4 · 硅基流动 bce-reranker-base_v1</small></div>
+              <span class="stag">检索</span>
+            </div>
+            <div class="srow">
+              <span class="sic c-amber"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.8 3.2 2.8 12.8 0 16M12 4c-2.8 3.2-2.8 12.8 0 16"/></svg></span>
+              <div class="stx"><b>抓取 · 请求 · 拼链</b><small>Firecrawl 比价页 · momoyu.cc 热榜 · B站直达编码</small></div>
+              <span class="stag">抓取</span>
+            </div>
+            <div class="srow">
+              <span class="sic c-green"><svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8h7M8.5 12h2M13.5 12h2M8.5 16h2M13.5 16h2"/></svg></span>
+              <div class="stx"><b>纯 Python 代码节点</b><small>UTC+8 纠正 · 18:00 倒计时 · 20 格进度 · 哈希选文案</small></div>
+              <span class="stag">计算</span>
+            </div>
+            <div class="srow">
+              <span class="sic c-grey"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="1.8"/><path d="M9 20h6M12 16.5V20"/></svg></span>
+              <div class="stx"><b>原生 JS 桌面壳 + Node 22</b><small>/api/chat 代理 Dify，Key 只在服务端 · SSE 流式</small></div>
+              <span class="stag">宿主</span>
+            </div>
+          </div>
+          <div class="stack-foot">用户只问一句话，<br>剩下的事交给链路。</div>
+        </aside>
+        <div class="flow-pane">
+          <svg class="flowmap" viewBox="0 0 740 540" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="摸鱼流工作流动图：用户一句话进入意图分析 LLM 只吐 JSON，解析校验后 if-else 七路分流，分成抓取、知识检索、纯代码与兜底三组能力，最后 SSE 流式回复到前端渲染">
+            <defs>
+              <pattern id="fdot" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="1.2" cy="1.2" r="0.8" fill="#D8D2C2"/></pattern>
+              <marker id="fa-g" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1.3L7 5L2 8.7" fill="none" stroke="#E04E2A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></marker>
+              <filter id="fsh" x="-10%" y="-15%" width="120%" height="140%"><feDropShadow dx="0" dy="1.2" stdDeviation="1.4" flood-color="#000" flood-opacity=".2"/></filter>
+              <linearGradient id="sweepG" x1="0" x2="1"><stop offset="0" stop-color="#E04E2A" stop-opacity="0"/><stop offset=".5" stop-color="#E04E2A" stop-opacity=".95"/><stop offset="1" stop-color="#E04E2A" stop-opacity="0"/></linearGradient>
+            </defs>
+
+            <rect x="0" y="0" width="740" height="540" rx="12" fill="#FBF8F1"/>
+            <rect x="0" y="0" width="740" height="540" rx="12" fill="url(#fdot)" opacity=".6"/>
+
+            <g font-family="Microsoft YaHei, PingFang SC, 'Noto Sans SC', sans-serif">
+              <!-- 顶部主线：用户一句话 → 意图分析 LLM → 解析校验 / if-else -->
+              <rect x="10" y="10" width="108" height="50" rx="9" fill="#1B2620" stroke="#33463A" filter="url(#fsh)"/>
+              <text x="64" y="32" fill="#F4EFE4" font-size="11.5" font-weight="600" text-anchor="middle">用户一句话</text>
+              <text x="64" y="46" fill="#96AB9E" font-size="8.6" text-anchor="middle">一个输入框</text>
+
+              <line class="fdash fast" x1="118" y1="35" x2="130" y2="35" stroke="#E04E2A" stroke-width="1.7" marker-end="url(#fa-g)"/>
+
+              <rect class="fnode g1" x="136" y="10" width="146" height="50" rx="9" fill="#1F2E26" stroke="#E04E2A" stroke-width="1.5" filter="url(#fsh)"/>
+              <text x="209" y="31" fill="#ffffff" font-size="11.5" font-weight="600" text-anchor="middle">意图分析 LLM</text>
+              <text x="209" y="46" fill="#B8D3C2" font-size="8.6" text-anchor="middle">gpt-6-luna · 只吐 JSON</text>
+
+              <line class="fdash fast d1" x1="282" y1="35" x2="294" y2="35" stroke="#E04E2A" stroke-width="1.7" marker-end="url(#fa-g)"/>
+
+              <rect class="fnode g2" x="300" y="10" width="162" height="50" rx="9" fill="#1F2E26" stroke="#E04E2A" stroke-width="1.5" filter="url(#fsh)"/>
+              <text x="381" y="31" fill="#ffffff" font-size="11.2" font-weight="600" text-anchor="middle">解析校验 → if-else × 7</text>
+              <text x="381" y="46" fill="#B8D3C2" font-size="8.2" text-anchor="middle">剥围栏 / 别名归一 · 白名单外→CHAT</text>
+
+              <!-- 右上注释卡 -->
+              <rect x="478" y="6" width="252" height="58" rx="9" fill="#FBF1DC" stroke="#EAD7A8"/>
+              <rect x="490" y="16" width="3" height="38" rx="1.5" fill="#D99A2B"/>
+              <text x="502" y="24" fill="#8A5E12" font-size="10.8" font-weight="700">意图识别只吐 JSON</text>
+              <text x="502" y="39" fill="#6B6250" font-size="8.8">intent + keyword 两字段决定走哪条路；</text>
+              <text x="502" y="52" fill="#6B6250" font-size="8.8">解析失败或白名单外 → 一律降级 CHAT</text>
+
+              <!-- 分叉 -->
+              <path d="M381 60 L381 73" stroke="#E04E2A" stroke-width="1.8" fill="none"/>
+              <circle cx="381" cy="74" r="3" fill="#E04E2A"/>
+              <path class="fdash" d="M381 74 C381 86, 146 80, 146 94" stroke="#E04E2A" stroke-width="1.5" fill="none"/>
+              <path class="fdash d1" d="M381 74 C381 88, 402 82, 402 94" stroke="#d99a2b" stroke-width="1.5" fill="none"/>
+              <path class="fdash d2" d="M381 74 C381 86, 626 80, 626 94" stroke="#2F9C7E" stroke-width="1.5" fill="none"/>
+              <circle r="2.8" fill="#E04E2A"><animateMotion dur="2.4s" repeatCount="indefinite" path="M381 74 C381 86, 146 80, 146 94"/></circle>
+              <circle r="2.8" fill="#d99a2b"><animateMotion dur="2.1s" begin=".3s" repeatCount="indefinite" path="M381 74 C381 88, 402 82, 402 94"/></circle>
+              <circle r="2.8" fill="#2F9C7E"><animateMotion dur="2.6s" begin=".6s" repeatCount="indefinite" path="M381 74 C381 86, 626 80, 626 94"/></circle>
+
+              <!-- 三组能力外框 -->
+              <rect class="fgrp g1" x="10" y="94" width="272" height="244" rx="10" fill="#FBEDE6" stroke="#E9A48C" stroke-width="1.3" stroke-dasharray="5 4"/>
+              <text x="22" y="113" fill="#BF3B1B" font-size="10.2" font-weight="700">抓取 · 查实时信息</text>
+              <text x="270" y="113" fill="#8598AB" font-size="8.4" text-anchor="end">3 节点</text>
+
+              <rect class="fgrp g2" x="292" y="94" width="220" height="172" rx="10" fill="#FDF7E8" stroke="#E2B25A" stroke-width="1.3" stroke-dasharray="5 4"/>
+              <text x="304" y="113" fill="#96651A" font-size="10.2" font-weight="700">知识检索 · 只依据上下文</text>
+              <text x="500" y="113" fill="#8598AB" font-size="8.4" text-anchor="end">2 节点</text>
+
+              <rect class="fgrp g3" x="522" y="94" width="208" height="244" rx="10" fill="#E6F2EC" stroke="#6BB79E" stroke-width="1.3" stroke-dasharray="5 4"/>
+              <text x="534" y="113" fill="#2B7A5E" font-size="10.2" font-weight="700">纯代码 + 兜底闲聊</text>
+              <text x="718" y="113" fill="#8598AB" font-size="8.4" text-anchor="end">3 节点</text>
+
+              <!-- 组 1：抓取 -->
+              <g filter="url(#fsh)">
+                <rect x="20" y="120" width="252" height="62" rx="8" fill="#1B2620" stroke="#2E4136"/>
+                <rect x="28" y="139" width="24" height="24" rx="6" fill="#24352C" stroke="#3B5245"/>
+                <use href="#ic-globe" x="33" y="144" width="14" height="14" class="nic"/>
+                <text x="61" y="143" fill="#ffffff" font-size="10.8" font-weight="600">摸鱼热榜 · HTTP 抓取</text>
+                <text x="61" y="157" fill="#A9BCAF" font-size="8.2">momoyu.cc 四板块各取前 6 条</text>
+                <text x="61" y="170" fill="#A9BCAF" font-size="8.2">接口挂了：说明原因 + 给直达链接</text>
+              </g>
+              <g filter="url(#fsh)">
+                <rect x="20" y="193" width="252" height="62" rx="8" fill="#1B2620" stroke="#2E4136"/>
+                <rect x="28" y="212" width="24" height="24" rx="6" fill="#24352C" stroke="#3B5245"/>
+                <use href="#ic-route" x="33" y="217" width="14" height="14" class="nic"/>
+                <text x="61" y="216" fill="#ffffff" font-size="10.8" font-weight="600">B站直达 · 拼链接</text>
+                <text x="61" y="230" fill="#A9BCAF" font-size="8.2">关键词清洗 + URL 编码</text>
+                <text x="61" y="243" fill="#A9BCAF" font-size="8.2">只拼好地址，新标签页直达</text>
+              </g>
+              <g filter="url(#fsh)">
+                <rect x="20" y="266" width="252" height="62" rx="8" fill="#1B2620" stroke="#2E4136"/>
+                <rect x="28" y="285" width="24" height="24" rx="6" fill="#24352C" stroke="#3B5245"/>
+                <use href="#ic-search" x="33" y="290" width="14" height="14" class="nic"/>
+                <text x="61" y="289" fill="#ffffff" font-size="10.8" font-weight="600">比价抓取 · Firecrawl + LLM</text>
+                <text x="61" y="303" fill="#A9BCAF" font-size="8.2">抓 ChatGPT 价格页，再排成表</text>
+                <text x="61" y="316" fill="#A9BCAF" font-size="8.2">抓不到：原因 + 手动链接</text>
+              </g>
+
+              <!-- 组 2：检索 -->
+              <g filter="url(#fsh)">
+                <rect x="302" y="120" width="200" height="62" rx="8" fill="#1B2620" stroke="#2E4136"/>
+                <rect x="310" y="139" width="24" height="24" rx="6" fill="#24352C" stroke="#3B5245"/>
+                <use href="#ic-search" x="315" y="144" width="14" height="14" class="nic"/>
+                <text x="343" y="143" fill="#ffffff" font-size="10.8" font-weight="600">知识检索 · 多路召回</text>
+                <text x="343" y="163" fill="#A9BCAF" font-size="8.2">top_k=4 + bce-reranker 重排</text>
+              </g>
+              <g filter="url(#fsh)">
+                <rect x="302" y="193" width="200" height="62" rx="8" fill="#1B2620" stroke="#2E4136"/>
+                <rect x="310" y="212" width="24" height="24" rx="6" fill="#24352C" stroke="#3B5245"/>
+                <use href="#ic-book" x="315" y="217" width="14" height="14" class="nic"/>
+                <text x="343" y="216" fill="#ffffff" font-size="10.8" font-weight="600">攻略问答 · 只依据片段</text>
+                <text x="343" y="236" fill="#A9BCAF" font-size="8.2">末尾标出处；没命中就说没找到</text>
+              </g>
+
+              <!-- 组 3：纯代码 + 兜底 -->
+              <g filter="url(#fsh)">
+                <rect x="532" y="120" width="188" height="62" rx="8" fill="#1B2620" stroke="#2E4136"/>
+                <rect x="540" y="139" width="24" height="24" rx="6" fill="#24352C" stroke="#3B5245"/>
+                <use href="#ic-clock" x="545" y="144" width="14" height="14" class="nic"/>
+                <text x="573" y="143" fill="#ffffff" font-size="10.8" font-weight="600">倒计时 · 纯 Python</text>
+                <text x="573" y="157" fill="#A9BCAF" font-size="8.2">UTC+8 纠正 · 20 格进度条</text>
+                <text x="573" y="170" fill="#A9BCAF" font-size="8.2">不调模型，零延迟</text>
+              </g>
+              <g filter="url(#fsh)">
+                <rect x="532" y="193" width="188" height="62" rx="8" fill="#1B2620" stroke="#2E4136"/>
+                <rect x="540" y="212" width="24" height="24" rx="6" fill="#24352C" stroke="#3B5245"/>
+                <use href="#ic-bowl" x="545" y="217" width="14" height="14" class="nic"/>
+                <text x="573" y="216" fill="#ffffff" font-size="10.8" font-weight="600">中午吃什么 · 彩蛋</text>
+                <text x="573" y="230" fill="#A9BCAF" font-size="8.2">按字符哈希，从 6 套文案挑一条</text>
+                <text x="573" y="243" fill="#A9BCAF" font-size="8.2">永远是麦当劳 · 纯本地不联网</text>
+              </g>
+              <g filter="url(#fsh)">
+                <rect x="532" y="266" width="188" height="62" rx="8" fill="#1B2620" stroke="#2E4136"/>
+                <rect x="540" y="285" width="24" height="24" rx="6" fill="#24352C" stroke="#3B5245"/>
+                <use href="#ic-chat" x="545" y="290" width="14" height="14" class="nic"/>
+                <text x="573" y="289" fill="#ffffff" font-size="10.8" font-weight="600">摸鱼搭子 · 兜底闲聊</text>
+                <text x="573" y="303" fill="#A9BCAF" font-size="8.2">6 轮记忆；白名单外都走这里</text>
+                <text x="573" y="316" fill="#A9BCAF" font-size="8.2">答不上来也不抛错误页</text>
+              </g>
+
+              <!-- 汇入底部 -->
+              <line class="fdash slow d1" x1="146" y1="338" x2="146" y2="466" stroke="#E04E2A" stroke-width="1.5"/>
+              <line class="fdash fast" x1="402" y1="266" x2="402" y2="466" stroke="#d99a2b" stroke-width="1.5"/>
+              <line class="fdash slow d2" x1="626" y1="338" x2="626" y2="466" stroke="#2F9C7E" stroke-width="1.5"/>
+              <circle r="2.8" fill="#E04E2A"><animateMotion dur="2.9s" begin=".3s" repeatCount="indefinite" path="M146 338 L146 466"/></circle>
+              <circle r="2.8" fill="#d99a2b"><animateMotion dur="2.5s" begin=".9s" repeatCount="indefinite" path="M402 266 L402 466"/></circle>
+              <circle r="2.8" fill="#2F9C7E"><animateMotion dur="2.7s" begin=".6s" repeatCount="indefinite" path="M626 338 L626 466"/></circle>
+
+              <!-- 底部：SSE 流式回复 -->
+              <g filter="url(#fsh)">
+                <rect x="10" y="466" width="720" height="58" rx="10" fill="#101B16" stroke="#2A3B30"/>
+                <rect x="24" y="482" width="26" height="26" rx="7" fill="#213229" stroke="#354A3E"/>
+                <use href="#ic-screen" x="30" y="488" width="14" height="14" class="nic"/>
+                <text x="60" y="490" fill="#ffffff" font-size="12" font-weight="600">SSE 流式回复 → 前端渲染</text>
+                <text x="60" y="507" fill="#A9BCAF" font-size="8.4">Markdown · 依据检索片段标出处 · 失败也有一句人话兜底</text>
+                <rect x="500" y="484" width="66" height="20" rx="5" fill="#26372D" stroke="#3A4E41"/>
+                <text x="533" y="497" fill="#B4C6B7" font-size="7.4" text-anchor="middle" font-family="Consolas, monospace">node_started</text>
+                <rect x="572" y="484" width="46" height="20" rx="5" fill="#26372D" stroke="#3A4E41"/>
+                <text x="595" y="497" fill="#B4C6B7" font-size="7.4" text-anchor="middle" font-family="Consolas, monospace">message</text>
+                <rect x="624" y="484" width="95" height="20" rx="5" fill="#26372D" stroke="#3A4E41"/>
+                <text x="671" y="497" fill="#B4C6B7" font-size="7.4" text-anchor="middle" font-family="Consolas, monospace">workflow_finished</text>
+              </g>
+              <rect class="sweep" x="10" y="520" width="170" height="2.4" rx="1.2" fill="url(#sweepG)"/>
+            </g>
+          </svg>
+          <div class="flow-cap">
+            <span>30 个节点压成一张图：<b>一个入口 → 七路分流 → 五种手段</b></span>
+            <span class="mono">dify DSL · 摸鱼流.yml</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 06 场景 ============ -->
+    <section class="slide"
+      data-chapter="06 · 场景"
+      data-title="三个瞬间：刚坐下、卡关时、16:50 等下班"
+      data-notes="只演三条：热榜、攻略、倒计时。每条先报用户原话，再说背后手段——分别是查接口、检索、纯计算。右边两张是真机截图：上面是入口（快捷指令就在输入框上方），下面是答出来的样子（末行带攻略库出处）。麦当劳彩蛋留给转场。">
+      <div class="kicker">06 · 场景</div>
+      <h2 class="t">三个瞬间：<em>刚坐下、卡关时、16:50 等下班</em></h2>
+      <div class="scene-grid">
+        <div class="scenes">
+          <div class="scene">
+            <div class="no">01</div>
+            <div>
+              <div class="when">09:40 · 刚坐下，还没进入状态</div>
+              <div class="say">来点摸鱼热榜</div>
+            </div>
+            <div>
+              <div class="res">知乎、微博、虎扑、B站四个板块，<b>各取前 6 条</b>——标题可点、带热度。接口挂了会<b>说明原因并给直达链接</b>，不是报错。</div>
+              <div class="means"><span>公开 API 抓取</span><span>代码过滤 + 排版</span><span class="r">兜底：失败话术</span></div>
+            </div>
+          </div>
+          <div class="scene">
+            <div class="no">02</div>
+            <div>
+              <div class="when">12:20 · 午休开黑，卡在出装</div>
+              <div class="say">夏侯惇怎么出装</div>
+            </div>
+            <div>
+              <div class="res">六件出装 + 铭文 + 技能加点，一次答完，末尾带<b>攻略库出处</b>；库里没有就说没找到，不硬编。</div>
+              <div class="means"><span>知识检索 top_k=4</span><span>bce-reranker 重排</span><span class="r">约束：只依据上下文</span></div>
+            </div>
+          </div>
+          <div class="scene">
+            <div class="no">03</div>
+            <div>
+              <div class="when">16:50 · 盯着时钟等下班</div>
+              <div class="say">还有多久下班</div>
+            </div>
+            <div>
+              <div class="res">北京时间、<b>18:00 倒计时</b>、20 格摸鱼进度条、距周末与元旦还有几天——纯计算，<b>不调模型</b>。</div>
+              <div class="means"><span>纯 Python 计算</span><span>UTC+8 时间纠正</span><span class="r">零延迟、零幻觉</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="shots">
+          <figure class="shot cmd">
+            <img src="assets/cmd_bar.jpg" alt="聊天窗底部快捷指令：来点摸鱼热榜、B站搜一下猫猫视频、ChatGPT 多少钱、王者荣耀夏侯惇怎么出装">
+            <figcaption><b>实测 · 入口</b>快捷指令挂在输入框上方，点一下就是一条场景</figcaption>
+          </figure>
+          <figure class="shot ans">
+            <img src="assets/rag_answer.jpg" alt="夏侯惇怎么出装的回答：六件出装、铭文、加点，末行标注来自攻略库">
+            <figcaption><b>实测 · 回答</b>六件出装 + 铭文 + 加点，末行标注攻略库出处</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 07 群像框架（一条动线） ============ -->
+    <section class="slide slide-flock"
+      data-chapter="07 · 群像框架"
+      data-title="同一张桌面，七个人、七个工作流：一条摸鱼动线"
+      data-notes="别念名单，顺着这条线走一遍：坐下看什么 → 午饭吃什么 → 午休闲什么 → 下午盘什么 → 出问题查什么 → 月底算什么 → 下班前买什么。竖线是动线，图标是桌面第二列的真图标；加一个人 = APPS 加一行 + 图标 id 加一个。讲完这页就离开 PPT：现场双击图标。">
+      <div class="kicker">07 · 群像框架</div>
+      <h2 class="t">同一张桌面，<em>七个人、七个工作流</em></h2>
+      <div class="flock-grid">
+        <div class="route">
+          <div class="rt-cap"><b>09:40</b><span>坐下，双击一个图标 —— 就是一条工作流</span></div>
+        <div class="stop me">
+            <span class="ico"><img src="assets/icons/ic01.jpg" alt="摸鱼聊天图标"></span>
+            <span class="verb"><i>01</i>看什么</span>
+            <span class="who">摸鱼流<small>我</small></span>
+            <span class="desc">热榜 · 攻略 · 比价 · 倒计时 · 彩蛋</span>
+            <span class="owner">胡仲杨</span>
+          </div>
+        <div class="stop">
+            <span class="ico"><img src="assets/icons/ic02.jpg" alt="今天吃啥图标"></span>
+            <span class="verb"><i>02</i>吃什么</span>
+            <span class="who">今天吃啥</span>
+            <span class="desc">午饭拿不定主意，问它</span>
+            <span class="owner">何瑞</span>
+          </div>
+        <div class="stop">
+            <span class="ico"><img src="assets/icons/ic03.jpg" alt="雨夜图标"></span>
+            <span class="verb"><i>03</i>玩什么</span>
+            <span class="who">雨夜</span>
+            <span class="desc">雨夜饭店凶杀案 · AI 剧本杀</span>
+            <span class="owner">张宗钰</span>
+          </div>
+        <div class="stop">
+            <span class="ico"><img src="assets/icons/ic04.jpg" alt="下一稿图标"></span>
+            <span class="verb"><i>04</i>盘什么</span>
+            <span class="who">下一稿</span>
+            <span class="desc">多平台内容复盘台</span>
+            <span class="owner">杨椀程</span>
+          </div>
+        <div class="stop">
+            <span class="ico"><img src="assets/icons/ic05.jpg" alt="故障诊断系统图标"></span>
+            <span class="verb"><i>05</i>查什么</span>
+            <span class="who">故障诊断系统</span>
+            <span class="desc">故障问答与排查</span>
+            <span class="owner">邓雪松</span>
+          </div>
+        <div class="stop">
+            <span class="ico"><img src="assets/icons/ic06.jpg" alt="考勤数据分析图标"></span>
+            <span class="verb"><i>06</i>算什么</span>
+            <span class="who">考勤数据分析</span>
+            <span class="desc">考勤数据怎么算，问它</span>
+            <span class="owner">葛天傲</span>
+          </div>
+        <div class="stop">
+            <span class="ico"><img src="assets/icons/ic07.jpg" alt="优客便利图标"></span>
+            <span class="verb"><i>07</i>买什么</span>
+            <span class="who">优客便利</span>
+            <span class="desc">摸鱼顺手，把事办了</span>
+            <span class="owner">张炜昌</span>
+          </div>
+          <div class="rt-cap"><b>17:30</b><span>顺手把事办了，收工 —— 七个图标，一条动线</span></div>
+        </div>
+        <div class="flock-right">
+          <div class="strip-wrap">
+            <div class="strip"><img src="assets/desktop_icons.jpg" alt="摸鱼桌面第二列：摸鱼聊天、今天吃啥、雨夜、下一稿、故障诊断系统、考勤数据分析、优客便利"></div>
+            <div class="strip-text">
+              <div class="anno">桌面第二列，<br>从上往下就是我们七个。</div>
+              <p>双击图标 → <b>新标签页打开</b>各自的 Dify 应用，互不抢窗口。</p>
+              <div class="expand">
+                <span class="lb">加一个人</span>
+                <b>APPS 里加一行</b>
+                <b>图标数组加一个 id</b>
+                <small>桌面本身，就是一个可扩展的作品集容器。</small>
+              </div>
+            </div>
+          </div>
+          <div class="cta">
+            <b>接下来：现场演示</b>
+            <span class="go">▶</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 08 最后 ============ -->
+    <section class="slide slide-end"
+      data-chapter="08 · 最后"
+      data-title="摸鱼是生产力的一部分；但让它看起来像在工作，是工程问题"
+      data-notes="收在两句：摸鱼是生产力的一部分；但让它看起来像在工作，是工程问题。停两秒，把「演示地址 + 感谢」说完，再把时间交回给现场。">
+      <div class="end-grid">
+        <div class="end-left">
+          <div class="kicker">08 · 最后</div>
+          <h2 class="end-h">摸鱼是生产力的一部分。<span>但让它看起来像在工作，<br>是工程问题。</span></h2>
+          <div class="end-rule"></div>
+          <div class="end-meta">
+            演示　<b>http://192.168.12.131:3000</b><br>
+            规模　<b>30 节点 · 7 条意图 · 5 种手段 · 4 处兜底</b>
+          </div>
+          <p class="end-thx">感谢 —— 有问题现在问，比会后问有用。</p>
+        </div>
+        <div class="end-right">
+          <figure class="end-fig"><img src="assets/team_q.jpg" alt="Token Lab 六组战队 Q 版合影"></figure>
+          <div class="end-cap"><b>Token Lab · 六组战队</b>谢谢每一位愿意把「工具」做成「体验」的人。</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="notes" id="notesBar"></div>
+
+  <footer class="deck-foot">
+    <div class="progress"><i id="bar"></i></div>
+    <button class="nav-btn" id="prevBtn" type="button" aria-label="上一页"><svg><use href="#i-arrow-left"/></svg></button>
+    <button class="nav-btn" id="nextBtn" type="button" aria-label="下一页"><svg><use href="#i-arrow-right"/></svg></button>
+    <div class="dots" id="dots"></div>
+    <span class="counter"><b id="cur">01</b> / <span id="tot">07</span></span>
+    <span class="hint">← → 翻页 · F 全屏 · N 提词 · 点击圆点跳页</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  const $ = s => document.querySelector(s), $$ = s => Array.from(document.querySelectorAll(s));
+  const stage = $('#stage'), slides = $$('.slide');
+  let cur = 0, busy = false;
+  const total = slides.length;
+
+  // dots
+  const dotsBox = $('#dots');
+  slides.forEach((s, i) => {
+    const d = document.createElement('button');
+    d.className = 'dot'; d.type = 'button'; d.title = (s.dataset.chapter || '') + ' · ' + (s.dataset.title || '');
+    d.addEventListener('click', () => go(i));
+    dotsBox.appendChild(d);
+  });
+
+  function fit(){
+    const w = stage.clientWidth, h = stage.clientHeight;
+    stage.style.setProperty('--s', Math.min(w / 1280, h / 720));
+  }
+  window.addEventListener('resize', fit);
+
+  function go(i){
+    if (busy) return;
+    i = Math.max(0, Math.min(total - 1, i));
+    if (i === cur) return;
+    busy = true;
+    const old = slides[cur];
+    old.classList.remove('active');
+    cur = i;
+    slides[cur].classList.add('active');
+    render();
+    setTimeout(() => busy = false, 380);
+  }
+
+  function render(){
+    const s = slides[cur];
+    $('#cur').textContent = String(cur + 1).padStart(2, '0');
+    $('#tot').textContent = String(total).padStart(2, '0');
+    $('#bar').style.width = ((cur + 1) / total * 100) + '%';
+    $('#chapterPill').textContent = s.dataset.chapter || '';
+    $('#hdTitle').textContent = s.dataset.title || '';
+    $$('.dot').forEach((d, k) => d.classList.toggle('active', k === cur));
+    $('#notesBar').innerHTML = '<strong>提词</strong>' + (s.dataset.notes || '暂无');
+    document.body.classList.toggle('on-dark', s.dataset.theme === 'dark');
+    $('#prevBtn').disabled = cur === 0;
+    $('#nextBtn').disabled = cur === total - 1;
+    try { history.replaceState(null, '', '#' + (cur + 1)); } catch(e){}
+  }
+
+  $('#prevBtn').addEventListener('click', () => go(cur - 1));
+  $('#nextBtn').addEventListener('click', () => go(cur + 1));
+
+  document.addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key;
+    if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' ' || k === 'Enter') { e.preventDefault(); go(cur + 1); }
+    else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp') { e.preventDefault(); go(cur - 1); }
+    else if (k === 'Home') { e.preventDefault(); go(0); }
+    else if (k === 'End') { e.preventDefault(); go(total - 1); }
+    else if (k === 'n' || k === 'N') { $('#notesBar').classList.toggle('show'); }
+    else if (k === 'f' || k === 'F') { toggleFs(); }
+    else if (k === 'Escape' && document.fullscreenElement) { document.exitFullscreen(); }
+  });
+
+  function toggleFs(){
+    if (!document.fullscreenElement) { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); }
+    else { document.exitFullscreen && document.exitFullscreen(); }
+  }
+  $('#fsBtn').addEventListener('click', toggleFs);
+  $('#notesBtn').addEventListener('click', () => $('#notesBar').classList.toggle('show'));
+
+  // init
+  fit(); render();
+  const h = parseInt((location.hash || '').replace('#', ''), 10);
+  if (h >= 1 && h <= total) { slides[0].classList.remove('active'); cur = h - 1; slides[cur].classList.add('active'); render(); }
+})();
+</script>
+</body>
+</html>
