@@ -270,37 +270,39 @@
   /* ---------- 07 群像：一条动线 ---------- */
   .flock-grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 396px;gap:22px;margin-top:8px}
   .route{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:0;padding:4px 0}
-  .route::before{content:"";position:absolute;left:33px;top:34px;bottom:34px;width:2px;
+  .route::before{content:"";position:absolute;left:65px;top:34px;bottom:34px;width:2px;
     background:repeating-linear-gradient(to bottom,#C9BFA9 0 6px,transparent 6px 12px)}
   .rt-cap{position:relative;z-index:1;display:flex;align-items:center;gap:10px;padding-left:2px;font-size:11.5px;color:var(--muted);white-space:nowrap}
   .rt-cap b{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--red-deep);background:var(--red-soft);border:1px solid #E9BDAF;border-radius:999px;padding:2px 9px;font-weight:500}
-  .stop{position:relative;z-index:1;display:grid;grid-template-columns:46px 66px 118px minmax(0,1fr) 58px;gap:10px;align-items:center;
+  .stop{position:relative;z-index:1;display:grid;grid-template-columns:24px 46px 64px 132px minmax(0,1fr) 54px;gap:10px;align-items:center;
     padding:7px 12px 7px 8px;border:1px solid transparent;border-radius:12px}
   .stop.me{background:var(--amber-soft);border-color:#EAD7A8;box-shadow:0 12px 24px -20px rgba(154,98,20,.6)}
   .stop .ico{width:46px;height:46px;border-radius:12px;overflow:hidden;background:#1D9BF0;border:2px solid #FFFFFF;box-shadow:0 7px 14px -8px rgba(23,37,31,.55)}
   .stop .ico img{display:block;width:100%;height:100%;object-fit:cover}
   .stop .verb{font-family:var(--serif);font-weight:900;font-size:18.5px;letter-spacing:.02em;color:var(--ink);line-height:1.12;white-space:nowrap}
-  .stop .verb i{display:block;font-style:normal;font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--muted);font-weight:400;margin-bottom:2px}
-  .stop .who{font-size:13.5px;font-weight:500;color:var(--ink);white-space:nowrap}
-  .stop .who small{font-weight:400;color:var(--red-deep);font-size:10px;margin-left:5px;border:1px solid #E9BDAF;background:#fff;border-radius:3px;padding:0 4px;vertical-align:1.5px}
+  .stop .no{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--muted);white-space:nowrap}
+  .stop.me .no{color:var(--amber-deep)}
+  .stop .who{justify-self:start;font-family:var(--serif);font-weight:900;font-size:15.5px;letter-spacing:.01em;color:var(--red-deep);white-space:nowrap;text-decoration:none;padding:1px 5px;margin-left:-5px;border-radius:4px;background:linear-gradient(transparent 56%,var(--amber-soft) 56%);transition:color .18s,background .18s}
+  .stop .who::after{content:"↗";font-family:var(--mono);font-size:8.5px;font-weight:500;margin-left:3px;color:var(--red);opacity:.8;vertical-align:2px}
+  .stop .who:hover{color:#fff;background:var(--red-deep);text-decoration:none}
+  .stop .who:hover::after{color:#fff}
+  .stop .who small{font-family:var(--sans);font-weight:400;color:var(--red-deep);font-size:10px;margin-left:4px;border:1px solid #E9BDAF;background:#fff;border-radius:3px;padding:0 4px;vertical-align:1.5px}
   .stop .desc{font-size:11.5px;color:var(--ink-soft);line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .stop .owner{font-size:13px;font-weight:500;color:var(--ink);letter-spacing:.04em;text-align:right;white-space:nowrap}
   .stop.me .owner{color:var(--amber-deep)}
 
-  .flock-right{display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-height:0}
+  .flock-right{display:flex;flex-direction:column;justify-content:flex-start;gap:8px;min-height:0}
   .strip-wrap{display:flex;gap:14px;align-items:stretch;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow);position:relative}
   .strip{flex:none;align-self:center;border-radius:9px;overflow:hidden;border:1px solid #D9C9B0;box-shadow:var(--shadow)}
-  .strip img{display:block;height:478px;width:auto}
-  .strip-text{min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:8px;padding:4px 0 2px}
-  .strip-text .anno{font-size:16px;line-height:1.45}
-  .strip-text p{margin:0;font-size:11.5px;line-height:1.62;color:var(--ink-soft)}
-  .strip-text p b{color:var(--ink);font-weight:500}
-  .expand{background:var(--paper-2);border:1px dashed var(--line-2);border-radius:9px;padding:8px 10px;display:flex;flex-direction:column;gap:4px}
-  .expand .lb{font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--muted)}
-  .expand b{font-size:12px;font-weight:600;color:var(--ink-2);display:flex;gap:6px;align-items:center;white-space:nowrap}
-  .expand b::before{content:"+";font-family:var(--mono);color:var(--red);font-weight:700}
-  .expand small{font-size:10.5px;color:var(--muted);line-height:1.5}
-  .cta{display:flex;align-items:center;gap:12px;background:var(--ink);color:#FFF8EE;border-radius:12px;padding:11px 16px;flex:none}
+  .strip img{display:block;height:468px;width:auto}
+  .strip-text{flex:1;min-width:0;display:flex;padding:0}
+  .motto{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;background:var(--paper-2);border:1px dashed var(--line-2);border-radius:10px;padding:8px 6px}
+  .motto span{writing-mode:vertical-rl;text-orientation:mixed;font-family:var(--serif);font-weight:900;font-size:22px;line-height:1.05;letter-spacing:.06em;color:var(--ink);white-space:nowrap}
+  .motto em{font-style:normal;color:var(--red)}
+  .strip-notes{display:flex;flex-direction:column;gap:1px;padding:0 2px}
+  .strip-notes p{margin:0;font-size:10.5px;line-height:1.6;color:var(--muted)}
+  .strip-notes p b{color:var(--ink-2);font-weight:600}
+  .cta{display:flex;align-items:center;gap:12px;background:var(--ink);color:#FFF8EE;border-radius:12px;padding:11px 16px;flex:none;margin-top:auto}
   .cta b{font-family:var(--serif);font-weight:900;font-size:20px;letter-spacing:.03em;white-space:nowrap}
   .cta .go{margin-left:auto;font-family:var(--serif);font-size:25px;line-height:1;color:var(--amber);white-space:nowrap}
 
@@ -840,58 +842,65 @@
     <section class="slide slide-flock"
       data-chapter="07 · 群像框架"
       data-title="同一张桌面，七个人、七个工作流：一条摸鱼动线"
-      data-notes="别念名单，顺着这条线走一遍：坐下看什么 → 午饭吃什么 → 午休闲什么 → 下午盘什么 → 出问题查什么 → 月底算什么 → 下班前买什么。竖线是动线，图标是桌面第二列的真图标；加一个人 = APPS 加一行 + 图标 id 加一个。讲完这页就离开 PPT：现场双击图标。">
+      data-notes="别念名单，顺着这条线走一遍：坐下看什么 → 午饭吃什么 → 午休闲什么 → 下午盘什么 → 出问题查什么 → 月底算什么 → 下班前买什么。名字都可以点，点哪个就打开谁的作品。竖线是动线，图标是桌面第二列的真图标。讲完这页就离开 PPT：现场双击图标演示。">
       <div class="kicker">07 · 群像框架</div>
       <h2 class="t">同一张桌面，<em>七个人、七个工作流</em></h2>
       <div class="flock-grid">
         <div class="route">
           <div class="rt-cap"><b>09:40</b><span>坐下，双击一个图标 —— 就是一条工作流</span></div>
         <div class="stop me">
+            <span class="no">01</span>
             <span class="ico"><img src="assets/icons/ic01.jpg" alt="摸鱼聊天图标"></span>
-            <span class="verb"><i>01</i>看什么</span>
-            <span class="who">摸鱼流<small>我</small></span>
+            <span class="verb">看什么</span>
+            <a class="who" href="http://192.168.12.131:3000/" target="_blank" rel="noopener" title="打开 摸鱼流">摸鱼流<small>我</small></a>
             <span class="desc">热榜 · 攻略 · 比价 · 倒计时 · 彩蛋</span>
             <span class="owner">胡仲杨</span>
           </div>
         <div class="stop">
+            <span class="no">02</span>
             <span class="ico"><img src="assets/icons/ic02.jpg" alt="今天吃啥图标"></span>
-            <span class="verb"><i>02</i>吃什么</span>
-            <span class="who">今天吃啥</span>
+            <span class="verb">吃什么</span>
+            <a class="who" href="http://192.168.12.171/chat/rNrABhfrXe54skMV" target="_blank" rel="noopener" title="打开 今天吃啥">今天吃啥</a>
             <span class="desc">午饭拿不定主意，问它</span>
             <span class="owner">何瑞</span>
           </div>
         <div class="stop">
+            <span class="no">03</span>
             <span class="ico"><img src="assets/icons/ic03.jpg" alt="雨夜图标"></span>
-            <span class="verb"><i>03</i>玩什么</span>
-            <span class="who">雨夜</span>
+            <span class="verb">玩什么</span>
+            <a class="who" href="http://192.168.12.207:8765/" target="_blank" rel="noopener" title="打开 雨夜">雨夜</a>
             <span class="desc">雨夜饭店凶杀案 · AI 剧本杀</span>
             <span class="owner">张宗钰</span>
           </div>
         <div class="stop">
+            <span class="no">04</span>
             <span class="ico"><img src="assets/icons/ic04.jpg" alt="下一稿图标"></span>
-            <span class="verb"><i>04</i>盘什么</span>
-            <span class="who">下一稿</span>
+            <span class="verb">盘什么</span>
+            <a class="who" href="http://192.168.12.87:8001" target="_blank" rel="noopener" title="打开 下一稿">下一稿</a>
             <span class="desc">多平台内容复盘台</span>
             <span class="owner">杨椀程</span>
           </div>
         <div class="stop">
+            <span class="no">05</span>
             <span class="ico"><img src="assets/icons/ic05.jpg" alt="故障诊断系统图标"></span>
-            <span class="verb"><i>05</i>查什么</span>
-            <span class="who">故障诊断系统</span>
+            <span class="verb">查什么</span>
+            <a class="who" href="http://192.168.12.212:8765/#home" target="_blank" rel="noopener" title="打开 故障诊断系统">故障诊断系统</a>
             <span class="desc">故障问答与排查</span>
             <span class="owner">邓雪松</span>
           </div>
         <div class="stop">
+            <span class="no">06</span>
             <span class="ico"><img src="assets/icons/ic06.jpg" alt="考勤数据分析图标"></span>
-            <span class="verb"><i>06</i>算什么</span>
-            <span class="who">考勤数据分析</span>
+            <span class="verb">算什么</span>
+            <a class="who" href="http://192.168.12.136:8000/standalone.html" target="_blank" rel="noopener" title="打开 考勤数据分析">考勤数据分析</a>
             <span class="desc">考勤数据怎么算，问它</span>
             <span class="owner">葛天傲</span>
           </div>
         <div class="stop">
+            <span class="no">07</span>
             <span class="ico"><img src="assets/icons/ic07.jpg" alt="优客便利图标"></span>
-            <span class="verb"><i>07</i>买什么</span>
-            <span class="who">优客便利</span>
+            <span class="verb">买什么</span>
+            <a class="who" href="http://192.168.12.68:5000/" target="_blank" rel="noopener" title="打开 优客便利">优客便利</a>
             <span class="desc">摸鱼顺手，把事办了</span>
             <span class="owner">张炜昌</span>
           </div>
@@ -901,15 +910,12 @@
           <div class="strip-wrap">
             <div class="strip"><img src="assets/desktop_icons.jpg" alt="摸鱼桌面第二列：摸鱼聊天、今天吃啥、雨夜、下一稿、故障诊断系统、考勤数据分析、优客便利"></div>
             <div class="strip-text">
-              <div class="anno">桌面第二列，<br>从上往下就是我们七个。</div>
-              <p>双击图标 → <b>新标签页打开</b>各自的 Dify 应用，互不抢窗口。</p>
-              <div class="expand">
-                <span class="lb">加一个人</span>
-                <b>APPS 里加一行</b>
-                <b>图标数组加一个 id</b>
-                <small>桌面本身，就是一个可扩展的作品集容器。</small>
-              </div>
+              <div class="motto"><span>桌面本身，就是一个<em>可扩展</em>的<em>作品集容器</em>。</span></div>
             </div>
+          </div>
+          <div class="strip-notes">
+            <p><b>桌面第二列</b>，从上往下就是我们七个。</p>
+            <p><b>双击图标</b> → 新标签页打开各自的 Dify 应用，互不抢窗口。</p>
           </div>
           <div class="cta">
             <b>接下来：现场演示</b>
