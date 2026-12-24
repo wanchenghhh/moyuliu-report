@@ -289,11 +289,16 @@
   .stop .who small{font-family:var(--sans);font-weight:400;color:var(--red-deep);font-size:10px;margin-left:4px;border:1px solid var(--line-2);background:#fff;border-radius:3px;padding:0 4px;vertical-align:1.5px}
   .stop:hover,.stop:focus-within{z-index:6}
   .who-wrap{position:relative;justify-self:start;display:inline-flex;align-items:center;min-width:0}
-  .more{flex:none;align-self:flex-start;display:inline-grid;place-items:center;width:13px;height:13px;margin:0 0 0 2px;border-radius:50%;
-    background:var(--red);color:#FFF8EE;font-family:var(--serif);font-weight:900;font-size:10px;line-height:1;cursor:help;user-select:none;
-    box-shadow:0 3px 7px -3px rgba(224,78,42,.85);transition:background .16s,transform .16s var(--ease);outline:none}
-  .more:hover,.more:focus-visible{background:var(--red-deep);transform:scale(1.16)}
-  .more:focus-visible{outline:2px solid var(--amber);outline-offset:1px}
+  .more{flex:none;align-self:flex-start;display:inline-block;width:18px;height:13px;margin:-3px 0 0 2px;line-height:0;cursor:help;outline:none;user-select:none;transition:transform .18s var(--ease)}
+  .more svg{display:block;width:18px;height:13px;overflow:visible}
+  .more .fish-body{fill:var(--red)}
+  .more .fish-tail{fill:var(--red);transform-box:view-box;transform-origin:15.6px 8px}
+  .more .fish-eye{fill:#fff}
+  .more:hover,.more:focus-visible{transform:translateY(-1px) scale(1.1)}
+  .more:hover .fish-tail,.more:focus-visible .fish-tail{animation:fishwag .5s ease-in-out infinite alternate}
+  .more:focus-visible{outline:2px solid var(--amber);outline-offset:2px;border-radius:4px}
+  @keyframes fishwag{from{transform:rotate(-13deg)}to{transform:rotate(15deg)}}
+  @media (prefers-reduced-motion:reduce){.more:hover,.more:focus-visible{transform:none}.more:hover .fish-tail,.more:focus-visible .fish-tail{animation:none}}
   .tip{--ty:-50%;--ar:50%;position:absolute;left:100%;top:50%;margin-left:11px;width:280px;padding:12px 14px 11px;z-index:20;text-align:left;
     background:var(--card);border:1px solid var(--line-2);border-radius:10px;box-shadow:var(--shadow-lift);
     opacity:0;visibility:hidden;pointer-events:none;transform:translate(6px,var(--ty));
@@ -306,7 +311,6 @@
   .tip .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
   .tip .tags i{font-style:normal;font-family:var(--mono);font-size:10px;letter-spacing:.02em;color:var(--ink-2);background:var(--paper-2);
     border:1px solid var(--line);border-radius:4px;padding:1px 6px;white-space:nowrap}
-  .tip em{display:block;margin-top:7px;font-style:normal;font-family:var(--brush);font-size:12px;letter-spacing:.02em;color:var(--red)}
   .route .stop:nth-child(n+7) .tip{--ty:-100%;--ar:100%}
   .route .stop:nth-child(2) .tip{--ty:-26%;--ar:26%}
   .stop .desc{font-size:11.5px;color:var(--ink-soft);line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -864,7 +868,7 @@
     <section class="slide slide-flock"
       data-chapter="07 · 群像框架"
       data-title="同一张桌面，七个人、七个工作流：一条摸鱼动线"
-      data-notes="别念名单，顺着这条线走一遍：坐下看什么 → 午饭吃什么 → 午休闲什么 → 下午盘什么 → 出问题查什么 → 月底算什么 → 下班前买什么。名字都可以点，点哪个就打开谁的作品。竖线是动线，图标是桌面第二列的真图标。名字右上角的「!」可以悬停，看每个人的一句话定位。讲完这页就离开 PPT：现场双击图标演示。">
+      data-notes="别念名单，顺着这条线走一遍：坐下看什么 → 午饭吃什么 → 午休闲什么 → 下午盘什么 → 出问题查什么 → 月底算什么 → 下班前买什么。名字都可以点，点哪个就打开谁的作品。竖线是动线，图标是桌面第二列的真图标。名字旁的小鱼可以悬停，看每个人的一句话定位。讲完这页就离开 PPT：现场双击图标演示。">
       <div class="kicker">07 · 群像框架</div>
       <h2 class="t">同一张桌面，<em>七个人、七个工作流</em></h2>
       <div class="flock-grid">
@@ -876,8 +880,8 @@
             <span class="verb">看什么</span>
             <span class="who-wrap">
               <a class="who" href="http://192.168.12.131:3000/" target="_blank" rel="noopener" title="打开 摸鱼流">摸鱼流<small>我</small></a>
-              <span class="more" tabindex="0" role="button" aria-label="查看 摸鱼流 简介">!</span>
-              <span class="tip" role="tooltip"><b>摸鱼流</b><span class="q">一个聊天窗、七路意图，把摸鱼伪装成上班的样子。</span><span class="tags"><i>Dify Chatflow</i><i>意图分析 LLM</i><i>攻略库 RAG</i></span><em>点击名字打开 ↗</em></span>
+              <span class="more" tabindex="0" role="button" aria-label="查看 摸鱼流 简介"><svg viewBox="0 0 24 16" aria-hidden="true"><path class="fish-tail" d="M15.4 8L22 3.7V12.3Z"/><path class="fish-body" d="M2 8C5.6 2.3 12.2 2.3 16.2 8C12.2 13.7 5.6 13.7 2 8Z"/><circle class="fish-eye" cx="6.9" cy="6.9" r="1"/></svg></span>
+              <span class="tip" role="tooltip"><b>摸鱼流</b><span class="q">一个聊天窗、七路意图，把摸鱼伪装成上班的样子。</span><span class="tags"><i>Dify Chatflow</i><i>意图分析 LLM</i><i>攻略库 RAG</i></span></span>
             </span>
             <span class="desc">热榜 · 攻略 · 比价 · 倒计时 · 彩蛋</span>
             <span class="owner">胡仲杨</span>
@@ -888,8 +892,8 @@
             <span class="verb">吃什么</span>
             <span class="who-wrap">
               <a class="who" href="http://192.168.12.171/chat/rNrABhfrXe54skMV" target="_blank" rel="noopener" title="打开 今天吃啥">今天吃啥</a>
-              <span class="more" tabindex="0" role="button" aria-label="查看 今天吃啥 简介">!</span>
-              <span class="tip" role="tooltip"><b>今天吃啥</b><span class="q">说个地点、说个想吃的，它去搜附近的餐厅。</span><span class="tags"><i>Dify 工作流</i><i>地点 + 关键词</i></span><em>点击名字打开 ↗</em></span>
+              <span class="more" tabindex="0" role="button" aria-label="查看 今天吃啥 简介"><svg viewBox="0 0 24 16" aria-hidden="true"><path class="fish-tail" d="M15.4 8L22 3.7V12.3Z"/><path class="fish-body" d="M2 8C5.6 2.3 12.2 2.3 16.2 8C12.2 13.7 5.6 13.7 2 8Z"/><circle class="fish-eye" cx="6.9" cy="6.9" r="1"/></svg></span>
+              <span class="tip" role="tooltip"><b>今天吃啥</b><span class="q">说个地点、说个想吃的，它去搜附近的餐厅。</span><span class="tags"><i>Dify 工作流</i><i>地点 + 关键词</i></span></span>
             </span>
             <span class="desc">午饭拿不定主意，问它</span>
             <span class="owner">何瑞</span>
@@ -900,8 +904,8 @@
             <span class="verb">玩什么</span>
             <span class="who-wrap">
               <a class="who" href="http://192.168.12.207:8765/" target="_blank" rel="noopener" title="打开 雨夜">雨夜</a>
-              <span class="more" tabindex="0" role="button" aria-label="查看 雨夜 简介">!</span>
-              <span class="tip" role="tooltip"><b>雨夜</b><span class="q">雨夜饭店里的 AI 剧本杀：勘察现场、询问嫌疑人、指认凶手。</span><span class="tags"><i>Dify 状态机</i><i>单页 HTML</i><i>D100 检定 · SAN</i></span><em>点击名字打开 ↗</em></span>
+              <span class="more" tabindex="0" role="button" aria-label="查看 雨夜 简介"><svg viewBox="0 0 24 16" aria-hidden="true"><path class="fish-tail" d="M15.4 8L22 3.7V12.3Z"/><path class="fish-body" d="M2 8C5.6 2.3 12.2 2.3 16.2 8C12.2 13.7 5.6 13.7 2 8Z"/><circle class="fish-eye" cx="6.9" cy="6.9" r="1"/></svg></span>
+              <span class="tip" role="tooltip"><b>雨夜</b><span class="q">雨夜饭店里的 AI 剧本杀：勘察现场、询问嫌疑人、指认凶手。</span><span class="tags"><i>Dify 状态机</i><i>单页 HTML</i><i>D100 检定 · SAN</i></span></span>
             </span>
             <span class="desc">雨夜饭店凶杀案 · AI 剧本杀</span>
             <span class="owner">张宗钰</span>
@@ -912,8 +916,8 @@
             <span class="verb">盘什么</span>
             <span class="who-wrap">
               <a class="who" href="http://192.168.12.87:8001" target="_blank" rel="noopener" title="打开 下一稿">下一稿</a>
-              <span class="more" tabindex="0" role="button" aria-label="查看 下一稿 简介">!</span>
-              <span class="tip" role="tooltip"><b>下一稿</b><span class="q">2–4 个平台的数据放一处，复盘谁高曝光低转化，再给下一篇怎么改。</span><span class="tags"><i>Text-to-SQL</i><i>MySQL</i><i>RAG 运营库</i><i>ECharts</i></span><em>点击名字打开 ↗</em></span>
+              <span class="more" tabindex="0" role="button" aria-label="查看 下一稿 简介"><svg viewBox="0 0 24 16" aria-hidden="true"><path class="fish-tail" d="M15.4 8L22 3.7V12.3Z"/><path class="fish-body" d="M2 8C5.6 2.3 12.2 2.3 16.2 8C12.2 13.7 5.6 13.7 2 8Z"/><circle class="fish-eye" cx="6.9" cy="6.9" r="1"/></svg></span>
+              <span class="tip" role="tooltip"><b>下一稿</b><span class="q">2–4 个平台的数据放一处，复盘谁高曝光低转化，再给下一篇怎么改。</span><span class="tags"><i>Text-to-SQL</i><i>MySQL</i><i>RAG 运营库</i><i>ECharts</i></span></span>
             </span>
             <span class="desc">多平台内容复盘台</span>
             <span class="owner">杨椀程</span>
@@ -924,8 +928,8 @@
             <span class="verb">查什么</span>
             <span class="who-wrap">
               <a class="who" href="http://192.168.12.212:8765/#home" target="_blank" rel="noopener" title="打开 故障诊断系统">故障诊断系统</a>
-              <span class="more" tabindex="0" role="button" aria-label="查看 故障诊断系统 简介">!</span>
-              <span class="tip" role="tooltip"><b>故障诊断系统</b><span class="q">本地离心泵故障诊断：实时展示分析过程，生成中文报告。</span><span class="tags"><i>Ollama Qwen3 8B</i><i>ChromaDB</i><i>FastAPI + SSE</i></span><em>点击名字打开 ↗</em></span>
+              <span class="more" tabindex="0" role="button" aria-label="查看 故障诊断系统 简介"><svg viewBox="0 0 24 16" aria-hidden="true"><path class="fish-tail" d="M15.4 8L22 3.7V12.3Z"/><path class="fish-body" d="M2 8C5.6 2.3 12.2 2.3 16.2 8C12.2 13.7 5.6 13.7 2 8Z"/><circle class="fish-eye" cx="6.9" cy="6.9" r="1"/></svg></span>
+              <span class="tip" role="tooltip"><b>故障诊断系统</b><span class="q">本地离心泵故障诊断：实时展示分析过程，生成中文报告。</span><span class="tags"><i>Ollama Qwen3 8B</i><i>ChromaDB</i><i>FastAPI + SSE</i></span></span>
             </span>
             <span class="desc">故障问答与排查</span>
             <span class="owner">邓雪松</span>
@@ -936,8 +940,8 @@
             <span class="verb">算什么</span>
             <span class="who-wrap">
               <a class="who" href="http://192.168.12.136:8000/standalone.html" target="_blank" rel="noopener" title="打开 智能考勤助手">智能考勤助手</a>
-              <span class="more" tabindex="0" role="button" aria-label="查看 智能考勤助手 简介">!</span>
-              <span class="tip" role="tooltip"><b>智能考勤助手</b><span class="q">自然语言问考勤：识别意图，查库或检索制度，再汇总成回答。</span><span class="tags"><i>Dify 工作流</i><i>数据库查询</i><i>RAG</i></span><em>点击名字打开 ↗</em></span>
+              <span class="more" tabindex="0" role="button" aria-label="查看 智能考勤助手 简介"><svg viewBox="0 0 24 16" aria-hidden="true"><path class="fish-tail" d="M15.4 8L22 3.7V12.3Z"/><path class="fish-body" d="M2 8C5.6 2.3 12.2 2.3 16.2 8C12.2 13.7 5.6 13.7 2 8Z"/><circle class="fish-eye" cx="6.9" cy="6.9" r="1"/></svg></span>
+              <span class="tip" role="tooltip"><b>智能考勤助手</b><span class="q">自然语言问考勤：识别意图，查库或检索制度，再汇总成回答。</span><span class="tags"><i>Dify 工作流</i><i>数据库查询</i><i>RAG</i></span></span>
             </span>
             <span class="desc">考勤数据怎么算，问它</span>
             <span class="owner">葛天傲</span>
@@ -962,7 +966,7 @@
           <div class="strip-notes">
             <p><b>桌面第二列</b>，从上往下就是我们七个。</p>
             <p><b>双击图标</b> → 新标签页打开各自的 Dify 应用，互不抢窗口。</p>
-            <p><b>名字右上角的「!」</b>：悬停看这个作品的一句话介绍。</p>
+            <p><b>名字旁的小鱼</b>：悬停看这个作品的一句话介绍。</p>
           </div>
           <div class="cta">
             <b>接下来：现场演示</b>
